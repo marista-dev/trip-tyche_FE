@@ -1,5 +1,6 @@
 /* 지구본 위에 겹치는 글자 요소: 상단 헤더 · 하단 힌트 · 로딩 표시 */
 import { css, keyframes } from '@emotion/react';
+import { Glass } from 'glisse';
 
 import { COLORS } from '@/shared/constants/style';
 
@@ -35,12 +36,12 @@ export const GlobeHeader = ({ state, countryCount, nickname }: GlobeHeaderProps)
 
 export const GlobeHint = ({ state }: { state: GlobeContentState }) => (
     <div css={hintPill}>
-        <div css={hintPillInner}>
+        <Glass css={hintPillInner}>
             {state === 'populated' && <span css={hintDot} />}
             <span css={hintText}>
                 {state === 'empty' ? '지구본을 돌려보세요' : '핀을 탭하거나 지구본을 돌려보세요'}
             </span>
-        </div>
+        </Glass>
     </div>
 );
 
@@ -144,11 +145,7 @@ const hintPillInner = css`
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 100px;
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 999px;
 `;
 
 const hintDot = css`

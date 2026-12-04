@@ -1,9 +1,14 @@
 import { css } from '@emotion/react';
+import { Button } from 'glisse';
 import { CalendarDays, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
-import { COLORS } from '@/shared/constants/style';
+import { formatDotDateWithWeekday } from '@/libs/utils/date';
+import BackButton from '@/shared/components/common/Button/BackButton';
+import GlassTopBar, { GlassCaption } from '@/shared/components/common/GlassTopBar';
+import { GLASS_CONTROL, GLASS_PRIMARY, glassControls } from '@/shared/styles/glassControls';
 
 interface MapControlButtonsProps {
+    /** 핀에 머무는 중이거나 재생이 끝났을 때. 이동 중에는 뒤로 가기만 남긴다 */
     isVisible: boolean;
     isComplete: boolean;
     isPaused: boolean;
@@ -16,14 +21,14 @@ interface MapControlButtonsProps {
         handlePauseToggle: () => void;
         handlePrevPin: () => void;
         handleNextPin: () => void;
+        handleBack: () => void;
     };
 }
 
-const formatDate = (dateStr?: string): string => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return '';
-    return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+const playbackAction = (isComplete: boolean, isPaused: boolean, handler: MapControlButtonsProps['handler']) => {
+    if (isComplete) return { Icon: RotateCcw, label: '다시 재생', handleClick: handler.handleRestart };
+    if (isPaused) return { Icon: Play, label: '재생', handleClick: handler.handlePauseToggle };
+    return { Icon: Pause, label: '일시정지', handleClick: handler.handlePauseToggle };
 };
 
 const MapControlButtons = ({
@@ -35,183 +40,128 @@ const MapControlButtons = ({
     currentDate,
     handler,
 }: MapControlButtonsProps) => {
-    if (!isVisible) return null;
-
-    const formattedDate = formatDate(currentDate);
-
-    // 우측 액션 버튼 상태 결정
-    let ActionIcon = Pause;
-    let actionLabel = '일시정지';
-    let actionHandler = handler.handlePauseToggle;
-    if (isComplete) {
-        ActionIcon = RotateCcw;
-        actionLabel = '다시 재생';
-        actionHandler = handler.handleRestart;
-    } else if (isPaused) {
-        ActionIcon = Play;
-        actionLabel = '재생';
-        actionHandler = handler.handlePauseToggle;
-    }
-
+    const formattedDate = formatDotDateWithWeekday(currentDate);
+    const action = playbackAction(isComplete, isPaused, handler);
     const showNav = isPaused && !isComplete;
-    const isFirst = currentPinPointIndex <= 0;
-    const isLast = currentPinPointIndex >= totalPinPoints - 1;
 
     return (
-        <div css={barStyle}>
-            {/* 날짜별 보기 */}
-            <button css={iconBtnStyle} onClick={handler.handleDateViewClick} aria-label='날짜별 사진 보기'>
-                <CalendarDays size={18} />
-            </button>
+        <>
+            <GlassTopBar
+                zIndex={90}
+                leading={<BackButton onClick={handler.handleBack} />}
+                trailing={
+                    isVisible && (
+                        <Button
+                            icon={<CalendarDays />}
+                            aria-label='날짜별 사진 보기'
+                            onClick={handler.handleDateViewClick}
+                        />
+                    )
+                }
+            >
+                {isVisible && (
+                    <GlassCaption css={captionColor} live={false}>
+                        <span css={progressStyle}>
+                            {currentPinPointIndex + 1}/{totalPinPoints}
+                        </span>
+                        {formattedDate && (
+                            <>
+                                <span css={dividerStyle} aria-hidden />
+                                <span css={dateStyle}>{formattedDate}</span>
+                            </>
+                        )}
+                    </GlassCaption>
+                )}
+            </GlassTopBar>
 
-            {/* 일시정지 중에만 — 이전 핀 */}
-            {showNav && (
-                <button css={navBtnStyle} onClick={handler.handlePrevPin} disabled={isFirst} aria-label='이전 핀'>
-                    <ChevronLeft size={16} strokeWidth={2.2} />
-                </button>
+            {isVisible && (
+                <div css={playbackStyle}>
+                    <span css={slotStyle}>
+                        {showNav && (
+                            <Button
+                                icon={<ChevronLeft />}
+                                aria-label='이전 핀'
+                                disabled={currentPinPointIndex <= 0}
+                                onClick={handler.handlePrevPin}
+                            />
+                        )}
+                    </span>
+                    <Button
+                        css={primaryStyle}
+                        icon={<action.Icon />}
+                        aria-label={action.label}
+                        onClick={action.handleClick}
+                    />
+                    <span css={slotStyle}>
+                        {showNav && (
+                            <Button
+                                icon={<ChevronRight />}
+                                aria-label='다음 핀'
+                                disabled={currentPinPointIndex >= totalPinPoints - 1}
+                                onClick={handler.handleNextPin}
+                            />
+                        )}
+                    </span>
+                </div>
             )}
-
-            {/* 중앙 진행 정보 */}
-            <div css={infoStyle}>
-                <span css={progressStyle}>
-                    {currentPinPointIndex + 1}
-                    <span css={progressTotalStyle}> / {totalPinPoints}</span>
-                </span>
-                {formattedDate && <span css={dateStyle}>{formattedDate}</span>}
-            </div>
-
-            {/* 일시정지 중에만 — 다음 핀 */}
-            {showNav && (
-                <button css={navBtnStyle} onClick={handler.handleNextPin} disabled={isLast} aria-label='다음 핀'>
-                    <ChevronRight size={16} strokeWidth={2.2} />
-                </button>
-            )}
-
-            {/* 일시정지 / 재생 / 다시 재생 — 상태 기반 */}
-            <button css={actionBtnStyle} onClick={actionHandler} aria-label={actionLabel}>
-                <ActionIcon size={15} />
-                {actionLabel}
-            </button>
-        </div>
+        </>
     );
 };
 
-const barStyle = css`
-    position: absolute;
-    bottom: calc(12px + var(--app-safe-bottom));
-    left: 16px;
-    right: 16px;
-    background: rgba(10, 10, 20, 0.8);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    z-index: 90;
-`;
-
-const iconBtnStyle = css`
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition: background 0.15s;
-    -webkit-tap-highlight-color: transparent;
-
-    &:active {
-        background: rgba(255, 255, 255, 0.18);
-    }
-`;
-
-const navBtnStyle = css`
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition:
-        background 0.15s,
-        opacity 0.15s;
-    -webkit-tap-highlight-color: transparent;
-
-    &:active:not(:disabled) {
-        background: rgba(255, 255, 255, 0.16);
-    }
-
-    &:disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
-`;
-
-const infoStyle = css`
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
+const captionColor = css`
+    color: #0f172a;
 `;
 
 const progressStyle = css`
-    font-size: 14px;
+    flex: none;
+    font-size: 13px;
     font-weight: 700;
-    color: #fff;
-    line-height: 1;
+    opacity: 0.55;
 `;
 
-const progressTotalStyle = css`
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.5);
+const dividerStyle = css`
+    flex: none;
+    width: 1px;
+    height: 14px;
+    background: currentColor;
+    opacity: 0.2;
 `;
 
 const dateStyle = css`
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.45);
-    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 100%;
 `;
 
-const actionBtnStyle = css`
-    height: 40px;
-    min-width: 108px;
-    border-radius: 12px;
-    background: ${COLORS.PRIMARY};
-    border: none;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+const playbackStyle = css`
+    ${glassControls('light')};
+    position: absolute;
+    bottom: calc(20px + var(--app-safe-bottom));
+    left: 0;
+    right: 0;
+    z-index: 90;
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 14px;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition: opacity 0.15s;
-    -webkit-tap-highlight-color: transparent;
+    align-items: center;
+    gap: 20px;
+    pointer-events: none;
 
-    &:active {
-        opacity: 0.82;
+    .lg-button {
+        pointer-events: auto;
     }
+`;
+
+// 이전·다음이 나타나도 가운데 재생 버튼이 움직이지 않도록 자리를 비워 둔다
+const slotStyle = css`
+    width: ${GLASS_CONTROL}px;
+    height: ${GLASS_CONTROL}px;
+`;
+
+const primaryStyle = css`
+    --lg-control-size: ${GLASS_PRIMARY}px;
+    --glass-icon: 26px;
 `;
 
 export default MapControlButtons;

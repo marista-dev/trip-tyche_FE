@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
+import { Button } from 'glisse';
 import { ImageOff, Info, MapPin, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -9,6 +10,7 @@ import { useAutoAdvance } from '@/domains/media/hooks/useAutoAdvance';
 import { useGestureRouter } from '@/domains/media/hooks/useGestureRouter';
 import { formatKoreanShortDate } from '@/libs/utils/date';
 import { getPreciseLocationFromCoordinate } from '@/libs/utils/map';
+import GlassTopBar, { GlassCaption } from '@/shared/components/common/GlassTopBar';
 import Indicator from '@/shared/components/common/Spinner/Indicator';
 import { ROUTES } from '@/shared/constants/route';
 import { useMapScript } from '@/shared/hooks/useMapScript';
@@ -281,6 +283,8 @@ const ImageByPinpointPage = () => {
         });
     };
 
+    const closeButton = <Button icon={<X />} aria-label='닫기' onClick={handleClose} />;
+
     if (isLoading || !result) {
         return (
             <div css={pageContainer}>
@@ -292,9 +296,7 @@ const ImageByPinpointPage = () => {
     if (!result.success || count === 0) {
         return (
             <div css={pageContainer}>
-                <button css={topRightCloseButton} onClick={handleClose} aria-label='닫기'>
-                    <X size={18} color={ACCENT} strokeWidth={2.4} />
-                </button>
+                <GlassTopBar tone='dark' zIndex={10} leading={closeButton} />
                 <div css={emptyWrap}>
                     <div css={emptyIcon}>
                         <ImageOff color='white' />
@@ -344,31 +346,28 @@ const ImageByPinpointPage = () => {
             <div css={topGradient(chromeVisible)} aria-hidden />
             <div css={bottomGradient(chromeVisible)} aria-hidden />
 
-            <header css={topChrome(chromeVisible)}>
-                <div css={indexPill}>
-                    <span css={indexPillDot(advance.playing)} aria-hidden />
-                    <span css={indexPillText}>
-                        {advance.index + 1} / {count}
-                    </span>
-                </div>
-                <div css={topRightGroup}>
-                    <button type='button' css={iconButton(chromeVisible)} onClick={showHint} aria-label='도움말'>
-                        <Info size={17} color={ACCENT} strokeWidth={2.4} />
-                    </button>
-                    <button type='button' css={iconButton(chromeVisible)} onClick={handleClose} aria-label='닫기'>
-                        <X size={17} color={ACCENT} strokeWidth={2.4} />
-                    </button>
-                </div>
-            </header>
+            {/* 사진에 data-glisse-backdrop을 달지 않는다: contain 사진의 검은 여백 위 유리에 세로 줄무늬가 생긴다 */}
+            <GlassTopBar
+                tone='dark'
+                zIndex={10}
+                hidden={!chromeVisible}
+                leading={closeButton}
+                trailing={<Button icon={<Info />} aria-label='도움말' onClick={showHint} />}
+            >
+                {(dateLabel || time) && (
+                    <GlassCaption css={whenCapsule} live={false}>
+                        {dateLabel && <span css={whenDate}>{dateLabel}</span>}
+                        {time && <span css={whenTime}>{time}</span>}
+                    </GlassCaption>
+                )}
+            </GlassTopBar>
 
-            <div css={captionWrap(chromeVisible)}>
-                <MapPin size={11} color={ACCENT} fill={ACCENT} strokeWidth={0} />
-                {placeName && <span css={captionText}>{placeName.toUpperCase()}</span>}
-                {placeName && dateLabel && <span css={captionDot}>·</span>}
-                {dateLabel && <span css={captionDate}>{dateLabel}</span>}
-                {dateLabel && time && <span css={captionDot}>·</span>}
-                {time && <span css={captionTime}>{time}</span>}
-            </div>
+            {placeName && (
+                <div css={captionWrap(chromeVisible, count > 1)}>
+                    <MapPin size={11} color={ACCENT} fill={ACCENT} strokeWidth={0} />
+                    <span css={captionText}>{placeName.toUpperCase()}</span>
+                </div>
+            )}
 
             {count > 1 && (
                 <div css={thumbStripWrap(chromeVisible)}>
@@ -490,106 +489,39 @@ const bottomGradient = (shown: boolean) => css`
     transition: opacity 200ms ease;
 `;
 
-const topChrome = (shown: boolean) => css`
+const whenCapsule = css`
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 22px;
+    line-height: 1.15;
+    color: #fff;
+`;
+
+const whenDate = css`
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+`;
+
+const whenTime = css`
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.7;
+`;
+
+const THUMB_STRIP_HEIGHT = 80;
+const captionWrap = (shown: boolean, hasThumbs: boolean) => css`
     position: absolute;
-    top: max(20px, var(--app-safe-top));
-    padding-top: 16px;
     left: 16px;
     right: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
-    pointer-events: none;
-    opacity: ${shown ? 1 : 0};
-    transition: opacity 200ms ease;
-`;
-
-const indexPill = css`
-    background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px) saturate(180%);
-    -webkit-backdrop-filter: blur(10px) saturate(180%);
-    border-radius: 100px;
-    padding: 5px 12px;
+    bottom: calc(${hasThumbs ? 20 + THUMB_STRIP_HEIGHT + 12 : 24}px + var(--app-safe-bottom));
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.4px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    pointer-events: none;
-`;
-
-const indexPillDot = (playing: boolean) => css`
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: ${playing ? ACCENT : '#888'};
-    transition: background 220ms ease;
-`;
-
-const indexPillText = css`
-    font-variant-numeric: tabular-nums;
-    color: rgba(255, 255, 255, 0.92);
-`;
-
-const closeButtonBase = css`
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(10, 10, 12, 0.55);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.18) inset,
-        0 10px 24px -12px rgba(0, 0, 0, 0.55);
-    transition:
-        transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
-        background 200ms ease;
-    -webkit-tap-highlight-color: transparent;
-
-    &:active {
-        transform: scale(0.94);
-        background: rgba(10, 10, 12, 0.75);
-    }
-`;
-
-const iconButton = (shown: boolean) => css`
-    ${closeButtonBase};
-    pointer-events: ${shown ? 'auto' : 'none'};
-`;
-
-const topRightGroup = css`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-`;
-
-const topRightCloseButton = css`
-    ${closeButtonBase};
-    position: absolute;
-    top: max(20px, var(--app-safe-top));
-    margin-top: 16px;
-    right: 16px;
-    z-index: 10;
-`;
-
-const captionWrap = (shown: boolean) => css`
-    position: absolute;
-    left: 24px;
-    right: 24px;
-    bottom: 130px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.6px;
+    letter-spacing: 1px;
     color: rgba(255, 255, 255, 0.85);
     z-index: 8;
     pointer-events: none;
@@ -601,20 +533,6 @@ const captionText = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 70%;
-`;
-
-const captionDot = css`
-    opacity: 0.4;
-`;
-
-const captionDate = css`
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-`;
-
-const captionTime = css`
-    font-variant-numeric: tabular-nums;
 `;
 
 const thumbStripWrap = (shown: boolean) => css`

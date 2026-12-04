@@ -91,7 +91,7 @@ const NotificationDetailSheet = ({
     };
 
     return (
-        <BottomSheet isOpen={isOpen} onClose={onClose}>
+        <BottomSheet isOpen={isOpen} onClose={onClose} title='알림'>
             {renderContent()}
         </BottomSheet>
     );

@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 
-import Button from '@/shared/components/common/Button';
+import { FONT_FAMILY } from '@/shared/constants/style';
 
 type ProviderType = 'kakao' | 'google';
 
@@ -21,17 +21,27 @@ const LoginButton = ({ provider, onClick }: LoginButtonProps) => {
         },
     };
 
+    // 카카오·구글 브랜드 가이드를 따라야 해서 glisse 버튼을 쓰지 않는다
     return (
-        <Button
-            text={providerConfig[provider].text}
-            css={loginButtonStyles(provider)}
-            onClick={onClick}
-            icon={<img src={providerConfig[provider].icon} css={iconStyle} alt={`${provider} 로그인`} />}
-        />
+        <button type='button' css={loginButtonStyles(provider)} onClick={onClick}>
+            <img src={providerConfig[provider].icon} css={iconStyle} alt={`${provider} 로그인`} />
+            {providerConfig[provider].text}
+        </button>
     );
 };
 
 const loginButtonStyles = (provider: ProviderType) => css`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 48px;
+    cursor: pointer;
+    font-family: ${FONT_FAMILY};
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
     color: #1d1d1f;
     font-size: 15px;
     font-weight: 500;

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useRef } from 'react';
 
 import { css } from '@emotion/react';
-import { ChevronRight, Globe, Image as ImageIcon, Plane, X } from 'lucide-react';
+import { ChevronRight, Globe, Image as ImageIcon, Plane } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { UserStats } from '@/domains/user/types';
@@ -31,14 +31,11 @@ const formatDate = (value: string): string => (value ?? '').split('T')[0].replac
 
 /**
  * 설정 페이지 통계 상세 바텀시트 (여행 / 사진 / 국가).
- * 공용 BottomSheet(핸들바·딤·드래그 닫기 포함)를 재사용하고, 내부에 헤더/행/푸터 CTA만 구성한다.
  */
 const StatBottomSheet = ({ view, stats, onClose }: StatBottomSheetProps) => {
-    // 닫힘 애니메이션 동안 직전 view의 내용이 유지되도록 마지막 non-null view를 보관
-    const [renderView, setRenderView] = useState<StatView | null>(view);
-    useEffect(() => {
-        if (view) setRenderView(view);
-    }, [view]);
+    // 닫히는 동안 제목이 비지 않게 마지막 view를 쓴다(내용은 BottomSheet가 붙잡아 둔다)
+    const lastView = useRef(view);
+    if (view) lastView.current = view;
 
     const navigate = useNavigate();
 
@@ -47,24 +44,18 @@ const StatBottomSheet = ({ view, stats, onClose }: StatBottomSheetProps) => {
         navigate(path);
     };
 
-    const content = renderView ? buildContent(renderView, stats) : null;
+    const content = lastView.current ? buildContent(lastView.current, stats) : null;
 
     return (
-        <BottomSheet isOpen={view !== null} onClose={onClose} maxHeight='76vh'>
+        <BottomSheet isOpen={view !== null} onClose={onClose} title={content?.title} maxHeight='76vh'>
             {content && (
                 <div css={wrapper}>
                     <div css={header}>
                         <div css={iconBox}>{content.icon}</div>
-                        <div css={headerText}>
-                            <p css={headerTitle}>{content.title}</p>
-                            <p css={headerCount}>
-                                {content.count}
-                                <span css={headerUnit}>{content.unit}</span>
-                            </p>
-                        </div>
-                        <button css={closeButton} onClick={onClose} aria-label='닫기'>
-                            <X size={14} color='#666' strokeWidth={2.6} />
-                        </button>
+                        <p css={headerCount}>
+                            {content.count}
+                            <span css={headerUnit}>{content.unit}</span>
+                        </p>
                     </div>
 
                     <div css={rowList}>
@@ -195,19 +186,9 @@ const iconBox = css`
     flex-shrink: 0;
 `;
 
-const headerText = css`
+const headerCount = css`
     flex: 1;
     min-width: 0;
-`;
-
-const headerTitle = css`
-    margin: 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: #888;
-`;
-
-const headerCount = css`
     margin: 0;
     font-size: 22px;
     font-weight: 700;
@@ -220,18 +201,6 @@ const headerUnit = css`
     font-size: 13px;
     font-weight: 600;
     color: #888;
-`;
-
-const closeButton = css`
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0, 0, 0, 0.05);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    flex-shrink: 0;
 `;
 
 const rowList = css`

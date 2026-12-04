@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
-import { Check, ChevronDown, Globe, MapPin, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Globe, MapPin, Search } from 'lucide-react';
 
 import { FIELD, fieldBox, fieldHelp } from '@/domains/trip/components/formField';
 import {
@@ -17,6 +17,7 @@ import {
 } from '@/domains/trip/destinations';
 import { useTripSummaryList } from '@/domains/trip/hooks/queries';
 import BottomSheet from '@/shared/components/common/BottomSheet';
+import Input from '@/shared/components/common/Input';
 import { COLORS } from '@/shared/constants/style';
 
 const { PRIMARY } = COLORS;
@@ -47,7 +48,6 @@ interface DestinationFieldProps {
 const DestinationField = ({ value, onChange, suggestion, labelledBy }: DestinationFieldProps) => {
     const uid = useId();
     const valueId = `${uid}-value`;
-    const sheetTitleId = `${uid}-title`;
     const [isOpen, setIsOpen] = useState(false);
     const close = useCallback(() => setIsOpen(false), []);
 
@@ -91,22 +91,21 @@ const DestinationField = ({ value, onChange, suggestion, labelledBy }: Destinati
                 </button>
             )}
 
-            <BottomSheet isOpen={isOpen} onClose={close} maxHeight='88vh' height='88vh' labelledBy={sheetTitleId}>
-                <DestinationSheet titleId={sheetTitleId} value={value} suggestion={suggestion} onSelect={select} />
+            <BottomSheet isOpen={isOpen} onClose={close} title='어디로 다녀왔나요?' height='85vh'>
+                <DestinationSheet value={value} suggestion={suggestion} onSelect={select} />
             </BottomSheet>
         </>
     );
 };
 
 interface DestinationSheetProps {
-    titleId: string;
     value: string;
     suggestion?: DetectedDestination | null;
     onSelect: (value: string) => void;
 }
 
 /** 시트가 열렸을 때만 그려진다 — 닫힌 동안 나라 목록을 만들지 않고, 열 때마다 검색어가 비워진다. */
-const DestinationSheet = ({ titleId, value, suggestion, onSelect }: DestinationSheetProps) => {
+const DestinationSheet = ({ value, suggestion, onSelect }: DestinationSheetProps) => {
     const [query, setQuery] = useState('');
     const [showAllRegions, setShowAllRegions] = useState(false);
     const listRef = useRef<HTMLDivElement>(null);
@@ -145,27 +144,17 @@ const DestinationSheet = ({ titleId, value, suggestion, onSelect }: DestinationS
 
     return (
         <div css={sheetBody}>
-            <h2 id={titleId} css={sheetTitle}>
-                어디로 다녀왔나요?
-            </h2>
-            <label css={searchBox}>
-                <Search size={16} color={COLORS.SLATE[500]} />
-                <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder='나라·지역 검색 (일본, ㅇㅂ, japan)'
-                    aria-label='나라·지역 검색'
-                    css={searchInput}
-                    enterKeyHint='search'
-                />
-                {query && (
-                    <button type='button' css={clearButton} onClick={() => setQuery('')} aria-label='검색어 지우기'>
-                        <span>
-                            <X size={12} aria-hidden='true' />
-                        </span>
-                    </button>
-                )}
-            </label>
+            <Input
+                css={searchBox}
+                type='search'
+                icon={<Search />}
+                value={query}
+                onChange={setQuery}
+                placeholder='나라·지역 검색 (일본, ㅇㅂ, japan)'
+                aria-label='나라·지역 검색'
+                enterKeyHint='search'
+                clearable
+            />
 
             <div ref={listRef} css={scrollArea}>
                 {results ? (
@@ -398,60 +387,8 @@ const sheetBody = css`
     min-height: 0;
 `;
 
-const sheetTitle = css`
-    margin: 0 0 12px;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    color: ${COLORS.TEXT.BLACK};
-`;
-
 const searchBox = css`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 12px;
-    background: ${COLORS.SLATE[100]};
     flex-shrink: 0;
-`;
-
-const searchInput = css`
-    flex: 1;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px; /* iOS가 16px 미만 입력칸에 포커스하면 화면을 확대한다 */
-    font-family: inherit;
-    color: ${COLORS.TEXT.BLACK};
-
-    &::placeholder {
-        color: ${COLORS.SLATE[500]};
-        font-size: 14px;
-    }
-`;
-
-const clearButton = css`
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-right: -6px;
-    border: none;
-    background: none;
-    cursor: pointer;
-
-    span {
-        display: grid;
-        place-items: center;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: ${COLORS.SLATE[300]};
-        color: ${COLORS.TEXT.WHITE};
-    }
 `;
 
 // 터치 스크롤이 시트 드래그에 먹히지 않게 목록은 별도 스크롤 영역으로 둔다.

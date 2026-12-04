@@ -3142,6 +3142,11 @@ getpass@^0.1.1:
   dependencies:
     assert-plus "^1.0.0"
 
+glisse@^1.0.2:
+  version "1.0.2"
+  resolved "https://registry.npmjs.org/glisse/-/glisse-1.0.2.tgz"
+  integrity sha512-Z7/f1/CdeQqp2iL3ahbFg9dCAbKHiEpmCbIFrHPgYSMrhD1dbYRIElfABm2nG76yN6hGNqPPlrpWqsRqZrMZQA==
+
 glob-parent@^5.1.2:
   version "5.1.2"
   resolved "https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz"

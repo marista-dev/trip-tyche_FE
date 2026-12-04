@@ -1,16 +1,17 @@
 import { css } from '@emotion/react';
 
 import { COLORS } from '@/shared/constants/style';
+import { GLASS_FILL } from '@/shared/styles/glassControls';
 
-/* 등록·수정 폼과 여행지 입력칸이 함께 쓰는 입력칸 규격 */
+/* 등록·수정 폼의 입력칸 규격. 공용 Input(glisse)과 같은 회색 막·캡슐 모양, 16px 글자(iOS 포커스 확대 방지). */
 export const FIELD = {
     HEIGHT: '44px',
-    FONT_SIZE: '15px',
+    FONT_SIZE: '16px',
     LABEL_SIZE: '14px',
     HELP_SIZE: '12px',
     LABEL_GAP: '8px',
     SECTION_GAP: '20px',
-    RADIUS: '10px',
+    RADIUS: '22px',
 } as const;
 
 export const fieldLabel = css`
@@ -26,7 +27,7 @@ export const fieldBox = css`
     min-height: ${FIELD.HEIGHT};
     border: 1px solid ${COLORS.INPUT_BORDER};
     border-radius: ${FIELD.RADIUS};
-    background: ${COLORS.BACKGROUND.WHITE};
+    background: ${GLASS_FILL.field};
     font-family: inherit;
     font-size: ${FIELD.FONT_SIZE};
     color: ${COLORS.TEXT.BLACK};
@@ -40,6 +41,7 @@ export const fieldOverrides = css`
         min-height: ${FIELD.HEIGHT};
         border-color: ${COLORS.INPUT_BORDER};
         border-radius: ${FIELD.RADIUS};
+        background: ${GLASS_FILL.field};
         font-family: inherit;
         font-size: ${FIELD.FONT_SIZE};
         color: ${COLORS.TEXT.BLACK};

@@ -15,8 +15,9 @@ import { MANAGE_TOKENS } from '@/domains/media/components/manage/tokens';
 import { FailedImageCard } from '@/domains/media/components/upload/FailedImageCard';
 import IosPickerTip from '@/domains/media/components/upload/IosPickerTip';
 import UploadLeaveConfirm from '@/domains/media/components/upload/UploadLeaveConfirm';
-import { useMediaDelete, useMediaReprocess } from '@/domains/media/hooks/mutations';
+import { useMediaReprocess } from '@/domains/media/hooks/mutations';
 import { useTripPhotos } from '@/domains/media/hooks/queries';
+import { useDeleteSelectedMedia } from '@/domains/media/hooks/useDeleteSelectedMedia';
 import { usePhotoSelection } from '@/domains/media/hooks/usePhotoSelection';
 import { usePhotoUpload } from '@/domains/media/hooks/usePhotoUpload';
 import { UPLOAD_GUARD_TEXT, useUploadGuard } from '@/domains/media/hooks/useUploadGuard';
@@ -55,13 +56,11 @@ const TripImageManagePage = () => {
     const { showToast } = useToastStore();
     const setEstimateTargets = useEstimateStore((s) => s.setTargets);
 
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showDateSheet, setShowDateSheet] = useState(false);
 
     // 데이터 + 뮤테이션
     const { photos: allImages, isLoading: isImagesLoading } = useTripPhotos(tripKey);
     const { data: tripInfoResult } = useTripInfo(tripKey);
-    const { mutate: deleteMutate, isPending: isDeleting } = useMediaDelete();
     const { mutateAsync: submitTripForm } = useTripFormSubmit();
     const tripInfo = tripInfoResult?.success ? tripInfoResult.data : undefined;
     // 작성 중인 여행은 기간이 없어 날짜 확인을 건너뛴다.
@@ -161,20 +160,10 @@ const TripImageManagePage = () => {
     }, [baseGroups, pendingByDate]);
 
     const selectedList = useMemo(() => allImages.filter((img) => selected.has(img.mediaFileId)), [allImages, selected]);
-
-    const handleDelete = () => {
-        if (selectedList.length === 0) return;
-        deleteMutate(
-            { tripKey, images: selectedList },
-            {
-                onSuccess: (result) => {
-                    showToast(result.success ? result.data : result.error);
-                    setShowDeleteConfirm(false);
-                    clearSelection();
-                },
-            },
-        );
-    };
+    const { isDeleting, isConfirmOpen, openConfirm, closeConfirm, deleteSelected } = useDeleteSelectedMedia(
+        tripKey,
+        clearSelection,
+    );
 
     const goNoLocation = () => navigate(ROUTES.PATH.TRIP.EDIT.NO_LOCATION(tripKey));
     const goNoDate = () => navigate(ROUTES.PATH.TRIP.EDIT.NO_DATE(tripKey));
@@ -332,20 +321,21 @@ const TripImageManagePage = () => {
                     selectedCount={selectedCount}
                     onEditLocation={handleEditLocation}
                     onEditDate={handleEditDate}
-                    onDelete={() => setShowDeleteConfirm(true)}
+                    onDelete={openConfirm}
                 />
             )}
 
             <DateConflictSheet conflict={dateConflict} onResolve={resolveDateConflict} />
 
-            {showDeleteConfirm && (
+            {isConfirmOpen && (
                 <ConfirmModal
                     title={`${selectedList.length}장의 사진 삭제`}
                     description={`삭제한 여행 사진은 다시 복구할 수 없습니다.\n그래도 삭제하시겠습니까?`}
                     confirmText='삭제'
                     cancelText='취소'
-                    confirmModal={handleDelete}
-                    closeModal={() => setShowDeleteConfirm(false)}
+                    confirmModal={() => deleteSelected(selectedList)}
+                    closeModal={closeConfirm}
+                    destructive
                 />
             )}
 

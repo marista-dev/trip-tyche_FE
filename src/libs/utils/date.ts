@@ -15,12 +15,26 @@ export const formatToISOLocal = (date: Date | null): string => {
 // --------------------------------
 export const exceptTimeFromDateString = (dateString: string) => dateString.slice(0, 10);
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+const parseDate = (dateString?: string) => {
+    if (!dateString) return null;
+    const d = new Date(dateString);
+    return Number.isNaN(d.getTime()) ? null : d;
+};
+
 // YYYY-MM-DDTHH:mm:ss => MM월 DD일 (요일)
 export const formatKoreanShortDate = (dateString: string) => {
-    const days = ['일', '월', '화', '수', '목', '금', '토'];
-    const d = new Date(dateString);
-    if (Number.isNaN(d.getTime())) return '';
-    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    const d = parseDate(dateString);
+    return d ? `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})` : '';
+};
+
+// YYYY-MM-DDTHH:mm:ss => YYYY.MM.DD (요일)
+export const formatDotDateWithWeekday = (dateString?: string) => {
+    const d = parseDate(dateString);
+    if (!d) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} (${WEEKDAYS[d.getDay()]})`;
 };
 
 // YYYY-MM-DDTHH:mm:ss => MM월 DD일

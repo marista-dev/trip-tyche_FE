@@ -1,41 +1,21 @@
-import { css } from '@emotion/react';
+import { Button } from 'glisse';
 import { ChevronLeft } from 'lucide-react';
 
-// Apple Glass — 반투명 다크 글래스 + 블러 + 미세 내부광 + 압축 피드백
-const BackButton = ({ onClick }: { onClick: () => void }) => {
-    return (
-        <button css={buttonStyle} onClick={onClick} aria-label='뒤로가기'>
-            <ChevronLeft color='#fff' size={20} strokeWidth={2.4} />
-        </button>
-    );
-};
+interface BackButtonProps {
+    onClick: () => void;
+    disabled?: boolean;
+    className?: string;
+}
 
-const buttonStyle = css`
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    z-index: 30;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(10, 10, 12, 0.55);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.18) inset,
-        0 10px 24px -12px rgba(0, 0, 0, 0.55);
-    transition:
-        transform 360ms cubic-bezier(0.32, 0.72, 0, 1),
-        background 240ms ease;
-
-    &:active {
-        transform: scale(0.94);
-        background: rgba(10, 10, 12, 0.7);
-    }
-`;
+/** 둥근 유리 뒤로 가기. 크기는 놓인 곳의 --lg-control-size를 따른다(머리 44px, 지도·사진 위 52px). */
+const BackButton = ({ onClick, disabled, className }: BackButtonProps) => (
+    <Button
+        className={className}
+        icon={<ChevronLeft strokeWidth={2.8} />}
+        aria-label='뒤로 가기'
+        disabled={disabled}
+        onClick={onClick}
+    />
+);
 
 export default BackButton;

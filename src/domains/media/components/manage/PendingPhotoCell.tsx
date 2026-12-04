@@ -1,4 +1,5 @@
-import { css, keyframes } from '@emotion/react';
+import { css } from '@emotion/react';
+import { Progress, Spinner } from 'glisse';
 
 import { MANAGE_TOKENS } from '@/domains/media/components/manage/tokens';
 
@@ -17,23 +18,12 @@ const PendingPhotoCell = ({ previewUrl }: PendingPhotoCellProps) => (
                 e.currentTarget.style.visibility = 'hidden';
             }}
         />
-        <div css={cornerBadgeStyle}>
-            <div css={spinnerStyle} />
+        <div css={cornerBadgeStyle} data-theme='dark'>
+            <Spinner size='sm' aria-hidden='true' />
         </div>
-        <div css={progressBarStyle}>
-            <div css={progressFillStyle} />
-        </div>
+        <Progress css={progressBarStyle} aria-hidden='true' />
     </div>
 );
-
-const spin = keyframes`
-    to { transform: rotate(360deg); }
-`;
-
-const slide = keyframes`
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-`;
 
 const cellStyle = css`
     position: relative;
@@ -55,8 +45,8 @@ const cornerBadgeStyle = css`
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(6px);
@@ -66,31 +56,16 @@ const cornerBadgeStyle = css`
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 `;
 
-const spinnerStyle = css`
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    border-top-color: #fff;
-    animation: ${spin} 700ms linear infinite;
-`;
-
 const progressBarStyle = css`
+    --lg-fill: ${MANAGE_TOKENS.accent};
+    --lg-rail: rgba(255, 255, 255, 0.25);
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
+    max-width: none;
     height: 3px;
-    background: rgba(255, 255, 255, 0.25);
-    overflow: hidden;
-`;
-
-const progressFillStyle = css`
-    width: 50%;
-    height: 100%;
-    background: ${MANAGE_TOKENS.accent};
-    box-shadow: 0 0 8px rgba(0, 113, 227, 0.6);
-    animation: ${slide} 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    border-radius: 0;
 `;
 
 export default PendingPhotoCell;

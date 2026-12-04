@@ -134,6 +134,7 @@ const IssueResolveLayout = ({
                 cancelText='취소'
                 confirmModal={onDeleteConfirm}
                 closeModal={onCloseDeleteConfirm}
+                destructive
             />
         )}
 

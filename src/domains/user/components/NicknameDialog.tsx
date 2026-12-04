@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { css, keyframes } from '@emotion/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
 import { tripKeys } from '@/domains/trip/queryKeys';
@@ -11,6 +11,7 @@ import { useNickname } from '@/domains/user/hooks/useNickname';
 import { SUMMARY_QUERY_KEY } from '@/domains/user/queryKeys';
 import { userAPI } from '@/libs/apis';
 import { toResult } from '@/libs/apis/shared/utils';
+import Input from '@/shared/components/common/Input';
 import { COLORS } from '@/shared/constants/style';
 import { useToastStore } from '@/shared/stores/useToastStore';
 
@@ -33,7 +34,6 @@ const { MIN_LENGTH, MAX_LENGTH, INVALID_CHAR } = NICKNAME_RULE;
  */
 const NicknameDialog = ({ current, onClose }: NicknameDialogProps) => {
     const [name, setName] = useState(current);
-    const inputRef = useRef<HTMLInputElement>(null);
 
     const queryClient = useQueryClient();
     const showToast = useToastStore((state) => state.showToast);
@@ -119,34 +119,24 @@ const NicknameDialog = ({ current, onClose }: NicknameDialogProps) => {
                     <p css={title}>닉네임 수정</p>
                     <p css={subtitle}>새 닉네임을 입력해주세요</p>
 
-                    <div css={inputRow(Boolean(errorMessage))}>
-                        <input
-                            ref={inputRef}
-                            css={inputStyle}
-                            value={name}
-                            autoFocus
-                            maxLength={MAX_LENGTH + 4}
-                            onChange={(event) => setName(event.target.value)}
-                            onKeyDown={(event) => {
-                                if (event.key === 'Enter' && canSave) submitNickname();
-                            }}
-                        />
-                        <span css={counter(tooLong)}>
-                            {trimmed.length}/{MAX_LENGTH}
-                        </span>
-                        {name.length > 0 && (
-                            <button
-                                css={clearButton}
-                                onClick={() => {
-                                    setName('');
-                                    inputRef.current?.focus();
-                                }}
-                                aria-label='입력 지우기'
-                            >
-                                <X size={11} color='#fff' strokeWidth={3} />
-                            </button>
-                        )}
-                    </div>
+                    <Input
+                        css={inputStyle}
+                        aria-label='새 닉네임'
+                        value={name}
+                        autoFocus
+                        maxLength={MAX_LENGTH + 4}
+                        onChange={setName}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter' && canSave) submitNickname();
+                        }}
+                        invalid={Boolean(errorMessage)}
+                        clearable
+                        trailing={
+                            <span css={counter(tooLong)}>
+                                {trimmed.length}/{MAX_LENGTH}
+                            </span>
+                        }
+                    />
 
                     <p css={helper(helperColor)}>{helperText}</p>
 
@@ -246,29 +236,12 @@ const subtitle = css`
     color: #888;
 `;
 
-const inputRow = (hasError: boolean) => css`
-    margin-top: 16px;
-    background: #f4f4f5;
-    border-radius: 11px;
-    border: 1.5px solid ${hasError ? 'rgba(220, 38, 38, 0.45)' : `${COLORS.PRIMARY}73`};
-    padding: 11px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: border-color 0.15s ease;
-`;
-
 const inputStyle = css`
-    flex: 1;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-family: inherit;
-    font-size: 16px;
+    --lg-control-size: 48px;
+    --lg-control-font: 16px;
+    width: 100%;
+    margin-top: 16px;
     font-weight: 600;
-    color: #111;
-    letter-spacing: -0.2px;
 `;
 
 const counter = (over: boolean) => css`
@@ -277,19 +250,6 @@ const counter = (over: boolean) => css`
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: ${over ? '#dc2626' : '#aaa'};
-`;
-
-const clearButton = css`
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0, 0, 0, 0.2);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    padding: 0;
 `;
 
 const helper = (color: string) => css`

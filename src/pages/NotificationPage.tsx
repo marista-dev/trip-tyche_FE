@@ -226,7 +226,12 @@ const NotificationPage = () => {
                     </button>
                 </div>
             ) : (
-                <TabNavigation tabs={NOTIFICATION_TABS} activeTab={activeTab} onActiveChange={setActiveTab} />
+                <TabNavigation
+                    tabs={NOTIFICATION_TABS}
+                    activeTab={activeTab}
+                    onActiveChange={setActiveTab}
+                    ariaLabel='알림 구분'
+                />
             )}
 
             {isLoading ? (
