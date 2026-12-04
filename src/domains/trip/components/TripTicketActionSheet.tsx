@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-
 import { css } from '@emotion/react';
 import { ChevronRight, Edit, Image, Lock, Share2, Trash2 } from 'lucide-react';
-import { createPortal } from 'react-dom';
 
 import { getTicketView } from '@/domains/trip/ticketView';
+import BottomSheet from '@/shared/components/common/BottomSheet';
 import { COLORS } from '@/shared/constants/style';
 
 interface ActionSheetTrip {
@@ -73,8 +71,15 @@ const ACTION_COPY: Record<ActionMode, Record<ActionId, ActionCopy>> = {
     },
 };
 
-const TripTicketActionSheet = ({
-    open,
+const TripTicketActionSheet = ({ open, onClose, ...rest }: TripTicketActionSheetProps) => (
+    <BottomSheet isOpen={open} onClose={onClose} title='여행 옵션' maxHeight='75vh'>
+        <ActionSheetBody onClose={onClose} {...rest} />
+    </BottomSheet>
+);
+
+type ActionSheetBodyProps = Omit<TripTicketActionSheetProps, 'open'>;
+
+const ActionSheetBody = ({
     onClose,
     trip,
     isOwner,
@@ -83,48 +88,7 @@ const TripTicketActionSheet = ({
     handler,
     onShare,
     onLocked,
-}: TripTicketActionSheetProps) => {
-    const [mounted, setMounted] = useState(false);
-    const [show, setShow] = useState(false);
-    const firstActionRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (open) {
-            setMounted(true);
-            requestAnimationFrame(() => requestAnimationFrame(() => setShow(true)));
-        } else if (mounted) {
-            setShow(false);
-            const t = setTimeout(() => setMounted(false), 260);
-            return () => clearTimeout(t);
-        }
-    }, [open]);
-
-    useEffect(() => {
-        if (show) firstActionRef.current?.focus();
-    }, [show]);
-
-    useEffect(() => {
-        if (!show) return;
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [show, onClose]);
-
-    useEffect(() => {
-        if (show) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [show]);
-
-    if (!mounted) return null;
-
+}: ActionSheetBodyProps) => {
     const { routeText, isDayTrip } = getTicketView(trip, { completed: isCompletedTrip });
 
     const mode: ActionMode = isGuest ? 'guest' : isOwner ? 'owner' : 'shared';
@@ -142,277 +106,180 @@ const TripTicketActionSheet = ({
         if (id === 'delete') handler.delete();
     };
 
-    const sheet = (
-        <div
-            css={css`
-                position: fixed;
-                inset: 0;
-                z-index: 9999;
-                pointer-events: ${show ? 'auto' : 'none'};
-            `}
-        >
-            <div
-                onClick={onClose}
-                css={css`
-                    position: absolute;
-                    inset: 0;
-                    background: rgba(15, 23, 42, 0.45);
-                    backdrop-filter: blur(4px);
-                    opacity: ${show ? 1 : 0};
-                    transition: opacity 260ms cubic-bezier(0.32, 0.72, 0, 1);
-                `}
-            />
-            <div
-                role='dialog'
-                aria-modal='true'
-                aria-label='여행 액션 메뉴'
-                css={css`
-                    position: absolute;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    margin: 0 auto;
-                    max-width: 428px;
-                    background: ${COLORS.BACKGROUND.WHITE};
-                    border-radius: 20px 20px 0 0;
-                    padding-bottom: calc(32px + var(--app-safe-bottom));
-                    transform: ${show ? 'translateY(0)' : 'translateY(100%)'};
-                    transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-                    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.2);
-                    max-height: 75%;
-                    overflow: auto;
-                `}
-            >
-                <div
-                    css={css`
-                        display: flex;
-                        justify-content: center;
-                        padding: 10px 0 4px;
-                    `}
-                >
-                    <div
-                        css={css`
-                            width: 40px;
-                            height: 4px;
-                            border-radius: 4px;
-                            background: rgba(15, 23, 42, 0.12);
-                        `}
-                    />
+    return (
+        <>
+            <div css={headerStyle}>
+                <div css={coverStyle}>
+                    {trip.coverPhoto && <img src={trip.coverPhoto} alt='' css={coverImageStyle} />}
                 </div>
-
-                <div
-                    css={css`
-                        padding: 12px 20px 16px;
-                        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-                        display: flex;
-                        align-items: center;
-                        gap: 12px;
-                    `}
-                >
-                    <div
-                        css={css`
-                            width: 44px;
-                            height: 44px;
-                            border-radius: 10px;
-                            overflow: hidden;
-                            flex-shrink: 0;
-                            background: ${COLORS.BACKGROUND.GRAY};
-                        `}
-                    >
-                        {trip.coverPhoto && (
-                            <img
-                                src={trip.coverPhoto}
-                                alt=''
-                                css={css`
-                                    width: 100%;
-                                    height: 100%;
-                                    object-fit: cover;
-                                `}
-                            />
-                        )}
+                <div css={headerTextStyle}>
+                    <div css={eyebrowStyle}>
+                        {routeText}
+                        {isDayTrip && ' · 당일여행'}
                     </div>
-                    <div
-                        css={css`
-                            min-width: 0;
-                            flex: 1;
-                        `}
-                    >
-                        <div
-                            css={css`
-                                font-size: 10px;
-                                font-weight: 700;
-                                letter-spacing: 1.5px;
-                                text-transform: uppercase;
-                                color: ${COLORS.PRIMARY};
-                                margin-bottom: 3px;
-                            `}
-                        >
-                            {routeText}
-                            {isDayTrip && ' · 당일여행'}
-                        </div>
-                        <div
-                            css={css`
-                                font-size: 15px;
-                                font-weight: 700;
-                                color: ${COLORS.TICKET_BAND};
-                                letter-spacing: -0.2px;
-                                overflow: hidden;
-                                text-overflow: ellipsis;
-                                white-space: nowrap;
-                            `}
-                        >
-                            {trip.tripTitle}
-                        </div>
-                    </div>
-                </div>
-
-                <ul
-                    css={css`
-                        list-style: none;
-                        margin: 0;
-                        padding: 4px 0;
-                    `}
-                >
-                    {actions.map((action, i) => {
-                        const isDanger = action.tone === 'danger';
-                        return (
-                            <li key={action.id}>
-                                {i === actions.length - 1 && (
-                                    <div
-                                        css={css`
-                                            height: 1px;
-                                            margin: 4px 20px;
-                                            background: rgba(15, 23, 42, 0.06);
-                                        `}
-                                    />
-                                )}
-                                <button
-                                    ref={i === 0 ? firstActionRef : undefined}
-                                    onClick={() => handleAction(action.id)}
-                                    css={css`
-                                        width: 100%;
-                                        border: none;
-                                        background: none;
-                                        padding: 14px 20px;
-                                        display: flex;
-                                        align-items: center;
-                                        gap: 14px;
-                                        cursor: pointer;
-                                        text-align: left;
-                                        -webkit-tap-highlight-color: transparent;
-
-                                        &:hover,
-                                        &:active {
-                                            background: rgba(15, 23, 42, 0.04);
-                                        }
-                                    `}
-                                >
-                                    <div
-                                        css={css`
-                                            width: 38px;
-                                            height: 38px;
-                                            border-radius: 10px;
-                                            background: ${isDanger
-                                                ? 'rgba(239, 68, 68, 0.1)'
-                                                : 'rgba(15, 23, 42, 0.05)'};
-                                            color: ${isDanger ? COLORS.TEXT.ERROR : COLORS.TICKET_BAND};
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            flex-shrink: 0;
-                                        `}
-                                    >
-                                        <action.Icon size={18} strokeWidth={2} />
-                                    </div>
-                                    <div
-                                        css={css`
-                                            flex: 1;
-                                            min-width: 0;
-                                        `}
-                                    >
-                                        <div
-                                            css={css`
-                                                font-size: 14px;
-                                                font-weight: 600;
-                                                color: ${isDanger ? COLORS.TEXT.ERROR : COLORS.TICKET_BAND};
-                                                letter-spacing: -0.2px;
-                                            `}
-                                        >
-                                            {action.label}
-                                        </div>
-                                        <div
-                                            css={css`
-                                                font-size: 11px;
-                                                color: ${COLORS.TEXT.SECONDARY};
-                                                margin-top: 1px;
-                                            `}
-                                        >
-                                            {action.sub}
-                                        </div>
-                                    </div>
-                                    {action.locked ? (
-                                        <span
-                                            aria-label='로그인 필요'
-                                            css={css`
-                                                display: inline-flex;
-                                                align-items: center;
-                                                gap: 3px;
-                                                padding: 4px 8px;
-                                                border-radius: 999px;
-                                                background: ${COLORS.BACKGROUND.PRIMARY_LIGHT};
-                                                color: ${COLORS.PRIMARY};
-                                                font-size: 11px;
-                                                font-weight: 700;
-                                                flex-shrink: 0;
-                                            `}
-                                        >
-                                            <Lock size={11} strokeWidth={2.5} aria-hidden='true' />
-                                            로그인
-                                        </span>
-                                    ) : (
-                                        !isDanger && (
-                                            <ChevronRight size={16} strokeWidth={2.2} color='rgba(15, 23, 42, 0.25)' />
-                                        )
-                                    )}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ul>
-
-                <div
-                    css={css`
-                        padding: 4px 16px 0;
-                    `}
-                >
-                    <button
-                        onClick={onClose}
-                        css={css`
-                            width: 100%;
-                            padding: 14px 0;
-                            border: none;
-                            background: rgba(15, 23, 42, 0.04);
-                            border-radius: 12px;
-                            font-size: 14px;
-                            font-weight: 600;
-                            color: rgba(15, 23, 42, 0.6);
-                            cursor: pointer;
-                            -webkit-tap-highlight-color: transparent;
-
-                            &:hover,
-                            &:active {
-                                background: rgba(15, 23, 42, 0.08);
-                            }
-                        `}
-                    >
-                        취소
-                    </button>
+                    <div css={titleStyle}>{trip.tripTitle}</div>
                 </div>
             </div>
-        </div>
-    );
 
-    return createPortal(sheet, document.body);
+            <ul css={listStyle}>
+                {actions.map((action, i) => {
+                    const isDanger = action.tone === 'danger';
+                    return (
+                        <li key={action.id}>
+                            {i === actions.length - 1 && <div css={dividerStyle} />}
+                            <button type='button' onClick={() => handleAction(action.id)} css={rowStyle}>
+                                <div css={iconTileStyle(isDanger)}>
+                                    <action.Icon size={18} strokeWidth={2} />
+                                </div>
+                                <div css={rowTextStyle}>
+                                    <div css={rowLabelStyle(isDanger)}>{action.label}</div>
+                                    <div css={rowSubStyle}>{action.sub}</div>
+                                </div>
+                                {action.locked ? (
+                                    <span aria-label='로그인 필요' css={lockBadgeStyle}>
+                                        <Lock size={11} strokeWidth={2.5} aria-hidden='true' />
+                                        로그인
+                                    </span>
+                                ) : (
+                                    !isDanger && (
+                                        <ChevronRight size={16} strokeWidth={2.2} color='rgba(15, 23, 42, 0.25)' />
+                                    )
+                                )}
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </>
+    );
 };
+
+const headerStyle = css`
+    padding: 0 0 16px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+`;
+
+const coverStyle = css`
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: ${COLORS.BACKGROUND.GRAY};
+`;
+
+const coverImageStyle = css`
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+`;
+
+const headerTextStyle = css`
+    min-width: 0;
+    flex: 1;
+`;
+
+const eyebrowStyle = css`
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: ${COLORS.PRIMARY};
+    margin-bottom: 3px;
+`;
+
+const titleStyle = css`
+    font-size: 15px;
+    font-weight: 700;
+    color: ${COLORS.TICKET_BAND};
+    letter-spacing: -0.2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+`;
+
+const listStyle = css`
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+`;
+
+const rowStyle = css`
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+    border: none;
+    background: none;
+    border-radius: 14px;
+    padding: 12px 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+        background: rgba(15, 23, 42, 0.06);
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background: rgba(15, 23, 42, 0.06);
+        }
+    }
+`;
+
+const iconTileStyle = (isDanger: boolean) => css`
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: ${isDanger ? 'rgba(239, 68, 68, 0.1)' : 'rgba(15, 23, 42, 0.05)'};
+    color: ${isDanger ? COLORS.TEXT.ERROR : COLORS.TICKET_BAND};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+`;
+
+const rowTextStyle = css`
+    flex: 1;
+    min-width: 0;
+`;
+
+const rowLabelStyle = (isDanger: boolean) => css`
+    font-size: 14px;
+    font-weight: 600;
+    color: ${isDanger ? COLORS.TEXT.ERROR : COLORS.TICKET_BAND};
+    letter-spacing: -0.2px;
+`;
+
+const rowSubStyle = css`
+    font-size: 11px;
+    color: ${COLORS.TEXT.SECONDARY};
+    margin-top: 1px;
+`;
+
+const lockBadgeStyle = css`
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: ${COLORS.BACKGROUND.PRIMARY_LIGHT};
+    color: ${COLORS.PRIMARY};
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+`;
+
+const dividerStyle = css`
+    height: 1px;
+    margin: 4px 0;
+    background: rgba(15, 23, 42, 0.08);
+`;
 
 export default TripTicketActionSheet;

@@ -1,81 +1,87 @@
+import { ReactNode } from 'react';
+
 import { css } from '@emotion/react';
-import { ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { COLORS } from '@/shared/constants/style';
+import BackButton from '@/shared/components/common/Button/BackButton';
 
 interface HeaderProps {
     title: string;
+    subtitle?: string;
     isBackButton?: boolean;
-    children?: React.ReactNode;
+    /** 없으면 이전 화면으로 */
     onBack?: () => void;
+    /** 오른쪽 동작 */
+    children?: ReactNode;
 }
 
-const Header = ({ title, isBackButton, children, onBack }: HeaderProps) => {
+/** 흰 화면의 상단 머리: 뒤로 · 제목(부제) · 동작 */
+const Header = ({ title, subtitle, isBackButton, onBack, children }: HeaderProps) => {
     const navigate = useNavigate();
 
-    const navigateBeforePage = () => (onBack ? onBack() : navigate(-1));
-
     return (
-        <div css={headerStyle}>
-            <div css={defaultStyle}>
-                {isBackButton && (
-                    <button css={backButtonStyle} onClick={navigateBeforePage} aria-label='뒤로 가기'>
-                        <ChevronLeft size={20} strokeWidth={2.2} aria-hidden='true' />
-                    </button>
-                )}
+        <header css={headerStyle}>
+            {isBackButton && <BackButton onClick={onBack ?? (() => navigate(-1))} />}
+            <div css={titleColumn}>
                 <h1 css={titleStyle}>{title}</h1>
+                {subtitle && <p css={subtitleStyle}>{subtitle}</p>}
             </div>
-            {children}
-        </div>
+            {children && <div css={actionGroup}>{children}</div>}
+        </header>
     );
 };
 
 const headerStyle = css`
-    padding: var(--app-safe-top) 16px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: calc(48px + var(--app-safe-top));
-    background: #ffffff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
-    z-index: 30;
-    user-select: none;
+    --lg-control-size: 44px;
     position: sticky;
     top: 0;
-`;
-
-const defaultStyle = css`
+    z-index: 30;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+    min-height: calc(54px + var(--app-safe-top));
+    padding: calc(5px + var(--app-safe-top)) 16px 5px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    user-select: none;
+
+    & > .lg-button {
+        flex-shrink: 0;
+    }
+`;
+
+const titleColumn = css`
+    flex: 1;
+    min-width: 0;
+`;
+
+const ellipsis = css`
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 `;
 
 const titleStyle = css`
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.4px;
+    ${ellipsis};
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
     color: #0f172a;
 `;
 
-const backButtonStyle = css`
+const subtitleStyle = css`
+    ${ellipsis};
+    margin: 1px 0 0;
+    font-size: 11px;
+    color: #888888;
+`;
+
+const actionGroup = css`
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    margin-left: -8px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: ${COLORS.PRIMARY};
-    border-radius: 8px;
-    transition: opacity 0.15s;
-    -webkit-tap-highlight-color: transparent;
-    &:active {
-        opacity: 0.6;
-    }
+    gap: 6px;
+    flex-shrink: 0;
 `;
 
 export default Header;

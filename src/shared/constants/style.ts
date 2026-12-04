@@ -60,7 +60,6 @@ export const COLORS = {
     },
     /** 카드 안의 옅은 면(혜택 목록·기간 비교 등) */
     SURFACE_SUBTLE: 'rgba(15, 23, 42, 0.03)',
-    SURFACE_SOFT: 'rgba(15, 23, 42, 0.05)',
     BORDER: 'rgba(0, 0, 0, 0.08)',
     BORDER_LIGHT: 'rgba(0, 0, 0, 0.05)',
     BOX_SHADOW: {
@@ -74,12 +73,6 @@ export const COLORS = {
         BLUE_DARK: '#0055d4',
         GREEN: '#10b981',
         GREEN_DARK: '#059669',
-    },
-    BUTTON: {
-        WHITE_BG: '#fafafc',
-        WHITE_HOVER: '#ededf2',
-        DISABLED_TEXT: 'rgba(0, 0, 0, 0.28)',
-        ERROR_HOVER: '#fff5f5',
     },
     FLAG: {
         OWNER_BG: 'rgba(0, 113, 227, 0.08)',

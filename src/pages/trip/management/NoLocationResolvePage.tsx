@@ -1,13 +1,11 @@
-import { useState } from 'react';
-
 import { Clock, MapPin } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import IssueResolveLayout from '@/domains/media/components/manage/IssueResolveLayout';
 import QuickActionChip from '@/domains/media/components/manage/QuickActionChip';
 import { MANAGE_TOKENS } from '@/domains/media/components/manage/tokens';
-import { useMediaDelete } from '@/domains/media/hooks/mutations';
 import { useTripPhotos } from '@/domains/media/hooks/queries';
+import { useDeleteSelectedMedia } from '@/domains/media/hooks/useDeleteSelectedMedia';
 import { useIssueResolveState } from '@/domains/media/hooks/useIssueResolveState';
 import { useEstimateStore } from '@/domains/media/stores/useEstimateStore';
 import { MediaFile } from '@/domains/media/types';
@@ -21,13 +19,14 @@ const NoLocationResolvePage = () => {
     const { showToast } = useToastStore();
     const setEstimateTargets = useEstimateStore((s) => s.setTargets);
 
-    const [showDelete, setShowDelete] = useState(false);
-
     const { photos: allImages, isLoading } = useTripPhotos(tripKey);
-    const { mutate: deleteMutate, isPending: isDeleting } = useMediaDelete();
 
     const { selected, targets, allSelected, selectedList, scope, toggle, toggleAll, clearSelection } =
         useIssueResolveState(allImages, (imgs) => filterWithoutLocationMediaFile(imgs) as MediaFile[]);
+    const { isDeleting, isConfirmOpen, openConfirm, closeConfirm, deleteSelected } = useDeleteSelectedMedia(
+        tripKey,
+        clearSelection,
+    );
 
     const openTimeEstimate = () => {
         if (scope.length === 0) return showToast('처리할 사진이 없습니다.');
@@ -39,19 +38,6 @@ const NoLocationResolvePage = () => {
         if (scope.length === 0) return showToast('처리할 사진이 없습니다.');
         setEstimateTargets({ mode: 'map-pick', tripKey, targets: scope });
         navigate(ROUTES.PATH.TRIP.EDIT.MAP_PICK(tripKey));
-    };
-
-    const handleDelete = () => {
-        deleteMutate(
-            { tripKey, images: selectedList },
-            {
-                onSuccess: (result) => {
-                    showToast(result.success ? result.data : result.error);
-                    setShowDelete(false);
-                    clearSelection();
-                },
-            },
-        );
     };
 
     return (
@@ -86,12 +72,12 @@ const NoLocationResolvePage = () => {
             isDeleting={isDeleting}
             onBack={() => navigate(-1)}
             onCancel={clearSelection}
-            onDeleteRequest={() => setShowDelete(true)}
-            onDeleteConfirm={handleDelete}
+            onDeleteRequest={openConfirm}
+            onDeleteConfirm={() => deleteSelected(selectedList)}
             onTogglePhoto={toggle}
             onToggleAll={toggleAll}
-            showDeleteConfirm={showDelete}
-            onCloseDeleteConfirm={() => setShowDelete(false)}
+            showDeleteConfirm={isConfirmOpen}
+            onCloseDeleteConfirm={closeConfirm}
             deleteCount={selectedList.length}
         />
     );

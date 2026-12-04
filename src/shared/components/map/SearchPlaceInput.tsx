@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { ChevronLeft } from 'lucide-react';
 
+import BackButton from '@/shared/components/common/Button/BackButton';
 import PlaceAutocomplete from '@/shared/components/map/PlaceAutocomplete';
 import { COLORS } from '@/shared/constants/style';
 import { useToastStore } from '@/shared/stores/useToastStore';
@@ -27,9 +27,7 @@ const SearchPlaceInput = ({
 
     return (
         <div css={container}>
-            <button css={backButtonStyle} onClick={onBack} disabled={isBackButtonDisable}>
-                <ChevronLeft size={24} strokeWidth={2.2} color={`${COLORS.TEXT.DESCRIPTION}`} />
-            </button>
+            <BackButton css={backButtonStyle} onClick={onBack} disabled={isBackButtonDisable} />
 
             <PlaceAutocomplete
                 placeholder='장소를 검색해주세요'
@@ -56,19 +54,9 @@ const container = css`
 `;
 
 const backButtonStyle = css`
-    width: 54px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: transparent;
-    border: 0;
-    border-radius: 10px 0 0 10px;
-    cursor: pointer;
-
-    &:hover {
-        background-color: ${COLORS.BACKGROUND.GRAY_LIGHT};
-    }
+    --lg-control-size: 44px;
+    align-self: center;
+    margin: 0 2px 0 5px;
 `;
 
 const autocompleteStyle = css`

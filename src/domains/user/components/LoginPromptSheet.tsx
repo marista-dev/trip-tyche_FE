@@ -59,6 +59,7 @@ const LoginPromptSheet = () => {
         <SheetDialog
             isOpen={isOpen}
             onClose={close}
+            label='로그인'
             eyebrow={
                 <>
                     <Ticket size={13} strokeWidth={2.4} aria-hidden='true' />
@@ -68,7 +69,6 @@ const LoginPromptSheet = () => {
             title={title}
             description={description}
             primary={{ label: '로그인하고 시작하기', onClick: goToSignin }}
-            tertiary={{ label: '계속 둘러볼게요', onClick: close }}
         >
             <ul css={benefitList}>
                 {BENEFITS.map((benefit) => (

@@ -10,7 +10,6 @@ import { useRoute } from '@/domains/route/hooks/queries';
 import { PinPoint } from '@/domains/route/types';
 import { sortPinPointByDate } from '@/domains/route/utils';
 import { addStartDateAndEndDateToImageDates } from '@/libs/utils/media';
-import BackButton from '@/shared/components/common/Button/BackButton';
 import Indicator from '@/shared/components/common/Spinner/Indicator';
 import Map from '@/shared/components/map/Map';
 import { DEFAULT_CENTER, ZOOM_SCALE } from '@/shared/constants/map';
@@ -174,8 +173,6 @@ const TripRoutePage = () => {
 
     return (
         <div css={container}>
-            <BackButton onClick={handleExitToTickets} />
-
             <Map
                 zoom={mapStatus.zoom}
                 center={mapStatus.center}
@@ -210,6 +207,7 @@ const TripRoutePage = () => {
                     handlePauseToggle,
                     handlePrevPin,
                     handleNextPin,
+                    handleBack: handleExitToTickets,
                 }}
             />
         </div>

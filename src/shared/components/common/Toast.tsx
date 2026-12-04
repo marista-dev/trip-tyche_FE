@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
 
@@ -13,6 +13,18 @@ const Toast: React.FC = () => {
     const hideToast = useToastStore((state) => state.hideToast);
 
     const [isAnimating, setIsAnimating] = useState(false);
+    const toastRef = useRef<HTMLDivElement>(null);
+    const isRendered = isVisible || isAnimating;
+
+    // 시트·다이얼로그(<dialog>)는 top layer라 z-index로 못 덮는다. 토스트도 popover로 top layer에 올리고,
+    // 메시지마다 다시 올려 그 사이 열린 <dialog>보다 위에 둔다. popover를 모르면 fixed + z-index.
+    useLayoutEffect(() => {
+        const element = toastRef.current;
+        if (!element || typeof element.showPopover !== 'function') return;
+        element.setAttribute('popover', 'manual');
+        if (element.matches(':popover-open')) element.hidePopover();
+        element.showPopover();
+    }, [isRendered, message]);
 
     useEffect(() => {
         if (isVisible) {
@@ -30,18 +42,28 @@ const Toast: React.FC = () => {
         }
     }, [isVisible, hideToast]);
 
-    if (!isVisible && !isAnimating) {
+    if (!isRendered) {
         return null;
     }
 
     return (
-        <div css={[toastStyle, isAnimating ? toastEnterStyle : toastLeaveStyle]} role='status' aria-live='polite'>
+        <div
+            ref={toastRef}
+            css={[toastStyle, isAnimating ? toastEnterStyle : toastLeaveStyle]}
+            role='status'
+            aria-live='polite'
+        >
             {message}
         </div>
     );
 };
 
 const toastStyle = css`
+    /* popover의 기본 스타일(inset: 0, margin: auto, border, overflow)을 걷어낸다 */
+    inset: auto;
+    margin: 0;
+    border: none;
+    overflow: visible;
     width: 90vw;
     max-width: 388px;
     min-height: 52px;

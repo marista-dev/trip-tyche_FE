@@ -34,7 +34,6 @@ const AppUpdateGate = () => {
         void Browser.open({ url: status.updateUrl });
     };
 
-    // ConfirmModal이 내부에서 Modal을 렌더하므로 여기서 다시 감싸지 않는다.
     return (
         <ConfirmModal
             title={isRequired ? '업데이트가 필요해요' : '새 버전이 있어요'}

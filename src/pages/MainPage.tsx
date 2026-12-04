@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { css, keyframes } from '@emotion/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Button, Glass } from 'glisse';
 import { Globe, MessageCircleMore, Settings, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,13 +18,13 @@ import useUserStore from '@/domains/user/stores/useUserStore';
 import { ANALYTICS_EVENTS, track } from '@/libs/analytics';
 import { tripAPI } from '@/libs/apis';
 import { toResult } from '@/libs/apis/shared/utils';
-import Button from '@/shared/components/common/Button';
 import Indicator from '@/shared/components/common/Spinner/Indicator';
 import { ROUTES } from '@/shared/constants/route';
 import { STORAGE_KEYS } from '@/shared/constants/storage';
 import { COLORS } from '@/shared/constants/style';
 import { useMapScript } from '@/shared/hooks/useMapScript';
 import { useToastStore } from '@/shared/stores/useToastStore';
+import { GLASS_CONTROL, glassControls } from '@/shared/styles/glassControls';
 
 const MainPage = () => {
     const userInfo = useUserStore((state) => state.userInfo);
@@ -98,24 +99,20 @@ const MainPage = () => {
             {isTripsLoading && <Indicator text='티켓 정보 불러오는 중...' />}
 
             <header css={header}>
-                <span css={logo}>TRIPTYCHE</span>
+                <Glass css={logo}>TRIPTYCHE</Glass>
                 <div css={headerIcons}>
-                    <button css={iconBtnWrap} onClick={() => navigate(ROUTES.PATH.HOME)} aria-label='지구본'>
-                        <Globe css={iconBtn} />
-                    </button>
-                    <button
-                        css={iconBtnWrap}
-                        onClick={() => userId && navigate(ROUTES.PATH.NOTIFICATION(userId))}
-                        aria-label='알림'
-                    >
-                        <MessageCircleMore css={iconBtn} />
+                    <Button icon={<Globe />} aria-label='지구본' onClick={() => navigate(ROUTES.PATH.HOME)} />
+                    <span css={badgeAnchor}>
+                        <Button
+                            icon={<MessageCircleMore />}
+                            aria-label='알림'
+                            onClick={() => userId && navigate(ROUTES.PATH.NOTIFICATION(userId))}
+                        />
                         {!!(pendingCheckDone && unreadNotificationsCount) && (
                             <span css={badge}>{unreadNotificationsCount}</span>
                         )}
-                    </button>
-                    <button css={iconBtnWrap} onClick={() => navigate(ROUTES.PATH.SETTING)} aria-label='설정'>
-                        <Settings css={iconBtn} />
-                    </button>
+                    </span>
+                    <Button icon={<Settings />} aria-label='설정' onClick={() => navigate(ROUTES.PATH.SETTING)} />
                 </div>
             </header>
 
@@ -132,8 +129,10 @@ const MainPage = () => {
                     {/* 게스트에게도 보여 만들 수 있다는 걸 알리고, 누르면 로그인을 유도한다 */}
                     <Button
                         css={addButton}
+                        variant='filled'
+                        tint={COLORS.PRIMARY}
                         onClick={() => requireMember('trip', createNewTrip)}
-                        icon={<Plus size={22} />}
+                        icon={<Plus />}
                         aria-label='새 여행 티켓 만들기'
                     />
                 </div>
@@ -156,17 +155,13 @@ export default MainPage;
    STYLES
 ════════════════════════════════════════════ */
 
-const slideDown = keyframes`
-    from { opacity: 0; transform: translateY(-10px); }
-    to   { opacity: 1; transform: translateY(0);     }
-`;
-
 const cardEnter = keyframes`
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: translateY(0);    }
 `;
 
 const page = css`
+    position: relative;
     height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -178,23 +173,40 @@ const page = css`
         sans-serif;
 `;
 
+// 본문 위에 뜬 헤더. 헤더 자리를 끌어도 본문이 스크롤되도록 버튼만 눌린다.
 const header = css`
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    padding: var(--app-safe-top) 20px 0;
-    height: calc(54px + var(--app-safe-top));
+    ${glassControls('light')};
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: calc(12px + var(--app-safe-top)) 16px 10px;
+    background: linear-gradient(
+        to bottom,
+        rgb(248 250 252 / 0.92) 0%,
+        rgb(248 250 252 / 0.7) 60%,
+        rgb(248 250 252 / 0) 100%
+    );
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    animation: ${slideDown} 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    pointer-events: none;
+
+    & .lg-button {
+        pointer-events: auto;
+    }
 `;
 
 const logo = css`
+    height: ${GLASS_CONTROL}px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    /* 글자는 지나가는 티켓 위에서도 읽히도록 버튼보다 진한 유리 */
+    --lg-glass: rgb(255 255 255 / 0.6);
+    --lg-blur: 10px;
     font-family: 'Outfit', sans-serif;
     font-size: 17px;
     font-weight: 800;
@@ -206,44 +218,18 @@ const logo = css`
 const headerIcons = css`
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 `;
 
-const iconBtnWrap = css`
+const badgeAnchor = css`
     position: relative;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: none;
-    border-radius: 50%;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background 0.15s ease;
-    @media (hover: hover) {
-        &:hover {
-            background: rgba(0, 0, 0, 0.05);
-        }
-    }
-    &:active {
-        background: rgba(0, 0, 0, 0.08);
-        transform: scale(0.9);
-    }
+    display: inline-flex;
 `;
 
-const iconBtn = css`
-    width: 20px;
-    height: 20px;
-    color: #475569;
-`;
-
-// 아이콘 우측 상단에 살짝 떠 있게 — 흰 테두리로 아이콘과 분리, 음수 오프셋으로 튀어나옴
 const badge = css`
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: 4px;
+    right: 4px;
     min-width: 16px;
     height: 16px;
     background: ${COLORS.PRIMARY};
@@ -264,7 +250,7 @@ const badge = css`
 const main = css`
     flex: 1;
     overflow-y: auto;
-    padding: 20px 16px 32px;
+    padding: calc(${12 + GLASS_CONTROL + 14}px + var(--app-safe-top)) 16px 32px;
     display: flex;
     flex-direction: column;
 `;
@@ -299,25 +285,8 @@ const countAccent = css`
 `;
 
 const addButton = css`
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: ${COLORS.PRIMARY};
+    --lg-control-size: 44px;
     flex-shrink: 0;
-    box-shadow: 0 4px 16px rgba(0, 113, 227, 0.35);
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-    @media (hover: hover) {
-        &:hover {
-            transform: scale(1.07);
-            box-shadow: 0 8px 24px rgba(0, 113, 227, 0.45);
-        }
-    }
-    &:active {
-        transform: scale(0.93);
-        box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
-    }
 `;
 
 const tripList = css`

@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 
+import { COLORS } from '@/shared/constants/style';
 import { scrollbarStyles } from '@/shared/styles/base/scrollbar';
 import theme from '@/shared/styles/theme';
 
@@ -12,6 +13,9 @@ export const baseStyles = css`
     :root {
         --app-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
         --app-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+
+        /* glisse 강조색을 브랜드 파랑으로(기본 #08f) */
+        --lg-fill: ${COLORS.PRIMARY};
     }
 
     *,
@@ -64,5 +68,10 @@ export const baseStyles = css`
     [tabindex]:focus-visible {
         outline: none;
         box-shadow: ${theme.COLORS.BOX_SHADOW.INPUT_FOCUS};
+    }
+
+    /* glisse 입력칸은 칸 전체에 자기 링을 그린다 */
+    .lg-input input:focus-visible {
+        box-shadow: none;
     }
 `;

@@ -1,35 +1,23 @@
 import { css } from '@emotion/react';
+import { Spinner as GlassSpinner, SpinnerProps as GlassSpinnerProps } from 'glisse';
 
 import { COLORS } from '@/shared/constants/style';
 
-interface SpinnerProps {
+interface SpinnerProps extends GlassSpinnerProps {
     isLightBackGround?: boolean;
-    diameter?: number;
 }
 
-const Spinner = ({ isLightBackGround = true, diameter = 30 }: SpinnerProps) => {
-    return <div css={spinner(isLightBackGround, diameter)} />;
+const Spinner = ({
+    isLightBackGround = true,
+    size = 'lg',
+    'aria-label': ariaLabel = '불러오는 중',
+    ...props
+}: SpinnerProps) => {
+    return <GlassSpinner css={spinner(isLightBackGround)} size={size} aria-label={ariaLabel} {...props} />;
 };
 
-const spinner = (isLightBackGround: boolean, diameter: number) => css`
-    border-radius: 15%;
-    display: flex;
-
-    &::after {
-        content: '';
-        width: ${`${diameter}px`};
-        height: ${`${diameter}px`};
-        border: 3px solid ${isLightBackGround ? COLORS.BORDER : COLORS.BACKGROUND.WHITE};
-        border-radius: 50%;
-        border-top-color: ${COLORS.SECONDARY};
-        animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
+const spinner = (isLightBackGround: boolean) => css`
+    color: ${isLightBackGround ? COLORS.SECONDARY : COLORS.BACKGROUND.WHITE};
 `;
 
 export default Spinner;

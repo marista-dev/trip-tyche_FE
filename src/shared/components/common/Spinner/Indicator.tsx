@@ -6,8 +6,10 @@ import { COLORS } from '@/shared/constants/style';
 const Indicator = ({ text = '불러오는 중...' }: { text?: string }) => (
     <>
         <div css={spinner}>
-            <Spinner />
-            <p css={spinnerText}>{text}</p>
+            <Spinner aria-label={text} />
+            <p css={spinnerText} aria-hidden='true'>
+                {text}
+            </p>
         </div>
         <div css={outerOverlay} />
     </>

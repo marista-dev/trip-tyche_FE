@@ -7,6 +7,7 @@ import { useTripShare } from '@/domains/share/hooks/useTripShare';
 import { NICKNAME_FORM } from '@/domains/user/constants';
 import { validateUserNickName } from '@/libs/utils/validate';
 import Avatar from '@/shared/components/common/Avatar';
+import Input from '@/shared/components/common/Input';
 import Modal from '@/shared/components/common/Modal/Modal';
 import { COLORS } from '@/shared/constants/style';
 import { useToastStore } from '@/shared/stores/useToastStore';
@@ -55,19 +56,17 @@ const ShareModal = ({ tripKey, tripTitle, isOwner, sharedPeople, onClose, dateLi
                 </p>
 
                 <div css={searchContainerStyle}>
-                    <div css={inputContainerStyle(isValid)}>
-                        <div css={searchIconStyle}>
-                            <Search size={20} color={COLORS.ICON.LIGHT} />
-                        </div>
-                        <input
-                            type='text'
-                            placeholder={'친구 닉네임 검색'}
-                            css={searchInputStyle}
-                            value={inputValue}
-                            onChange={(event) => setInputValue(event.target.value)}
-                            maxLength={NICKNAME_FORM.MAX_LENGTH + 1}
-                        />
-                    </div>
+                    <Input
+                        css={searchInputStyle}
+                        icon={<Search />}
+                        placeholder='친구 닉네임 검색'
+                        aria-label='친구 닉네임 검색'
+                        value={inputValue}
+                        onChange={setInputValue}
+                        maxLength={NICKNAME_FORM.MAX_LENGTH + 1}
+                        invalid={!isValid}
+                        clearable
+                    />
 
                     <div css={inputInfoStyle}>
                         {errorMessage ? (
@@ -189,39 +188,9 @@ const searchContainerStyle = css`
     margin-bottom: 24px;
 `;
 
-const inputContainerStyle = (isValid: boolean) => css`
-    margin-top: 16px;
-    position: relative;
-    border: 1px solid ${isValid ? COLORS.BORDER : COLORS.TEXT.ERROR};
-    border-radius: 8px;
-    overflow: hidden;
-    transition: all 0.2s ease;
-`;
-
-const searchIconStyle = css`
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: ${COLORS.ICON.LIGHT};
-    pointer-events: none;
-`;
-
 const searchInputStyle = css`
     width: 100%;
-    padding: 10px 16px 10px 40px;
-    border: none;
-    border-radius: 8px;
-    outline: none;
-    transition: all 0.2s;
-
-    &:focus {
-        ${COLORS.BOX_SHADOW.INPUT_FOCUS};
-    }
-
-    &::placeholder {
-        color: ${COLORS.TEXT.PLACEHOLDER};
-    }
+    margin-top: 16px;
 `;
 
 const inputInfoStyle = css`

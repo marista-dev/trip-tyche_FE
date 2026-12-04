@@ -1,8 +1,6 @@
-import { css } from '@emotion/react';
+import { Button, Dialog } from 'glisse';
 
-import Button from '@/shared/components/common/Button';
-import Modal from '@/shared/components/common/Modal/Modal';
-import { COLORS } from '@/shared/constants/style';
+import { glassDialog } from '@/shared/styles/glassOverlay';
 
 export interface ConfirmModalProps {
     title: string;
@@ -11,41 +9,42 @@ export interface ConfirmModalProps {
     cancelText?: string;
     confirmModal?: () => void;
     closeModal?: () => void;
+    /** 없으면 렌더하는 동안 열려 있다 */
+    open?: boolean;
+    /** 되돌릴 수 없는 동작(나가기·삭제)이면 확인 버튼을 빨갛게 */
+    destructive?: boolean;
 }
 
-const ConfirmModal = ({ title, description, confirmText, cancelText, confirmModal, closeModal }: ConfirmModalProps) => (
-    <Modal closeModal={closeModal} isConfirm>
-        <h1 css={titleStyle}>{title}</h1>
-        <p css={descriptionStyle}>{description}</p>
-        <div css={buttonGroup}>
-            {cancelText && <Button text={cancelText} variant='white' onClick={closeModal} />}
-            <Button text={confirmText} onClick={confirmModal} />
-        </div>
-    </Modal>
+/** 한 가지를 묻는 확인 창. 취소는 버튼으로만 한다(Esc·바깥 누름으로 닫히지 않는다). */
+const ConfirmModal = ({
+    title,
+    description,
+    confirmText,
+    cancelText,
+    confirmModal,
+    closeModal,
+    open = true,
+    destructive = false,
+}: ConfirmModalProps) => (
+    <Dialog
+        open={open}
+        dismissible={false}
+        onOpenChange={(next) => {
+            if (!next) closeModal?.();
+        }}
+        data-theme='light'
+        title={title}
+        description={description}
+        css={glassDialog}
+        actions={
+            <>
+                {cancelText && <Button onClick={closeModal}>{cancelText}</Button>}
+                <Button variant={destructive ? 'glass' : 'filled'} destructive={destructive} onClick={confirmModal}>
+                    {confirmText}
+                </Button>
+            </>
+        }
+    />
 );
-
-const titleStyle = css`
-    text-align: center;
-    font-size: 18px;
-    font-weight: 600;
-    color: ${COLORS.TEXT.BLACK};
-    margin-top: 8px;
-    margin-bottom: 20px;
-`;
-
-const descriptionStyle = css`
-    font-size: 14px;
-    margin: 0 10px 33px 10px;
-    text-align: center;
-    color: ${COLORS.TEXT.SECONDARY};
-    line-height: 20px;
-    white-space: pre-line;
-`;
-
-const buttonGroup = css`
-    width: 100%;
-    display: flex;
-    gap: 8px;
-`;
 
 export default ConfirmModal;

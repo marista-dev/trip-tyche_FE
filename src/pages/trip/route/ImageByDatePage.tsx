@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
-import { ChevronLeft, ImageOff } from 'lucide-react';
+import { Glass } from 'glisse';
+import { ImageOff } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useMediaByDate } from '@/domains/media/hooks/queries';
@@ -12,6 +13,8 @@ import TimeSelector from '@/domains/trip/components/TimeSelector';
 import { parseDestination } from '@/domains/trip/destinations';
 import { useTripInfo } from '@/domains/trip/hooks/queries';
 import { getPreciseLocationFromCoordinate } from '@/libs/utils/map';
+import BackButton from '@/shared/components/common/Button/BackButton';
+import GlassTopBar from '@/shared/components/common/GlassTopBar';
 import Spinner from '@/shared/components/common/Spinner';
 import Indicator from '@/shared/components/common/Spinner/Indicator';
 import MultiMarkerMap from '@/shared/components/map/MultiMarkerMap';
@@ -143,13 +146,7 @@ const ImageByDatePage = () => {
         <div css={container}>
             {!isReady && <Indicator />}
 
-            <button
-                css={backButtonStyle}
-                onClick={() => navigate(ROUTES.PATH.TRIP.ROOT(tripKey as string))}
-                aria-label='뒤로 가기'
-            >
-                <ChevronLeft color='#fff' size={20} strokeWidth={2.4} />
-            </button>
+            <GlassTopBar leading={<BackButton onClick={() => navigate(ROUTES.PATH.TRIP.ROOT(tripKey as string))} />} />
 
             <div css={mapWrap}>
                 {isMapScriptLoaded && isReady ? (
@@ -166,14 +163,11 @@ const ImageByDatePage = () => {
                         <Spinner />
                     </div>
                 )}
-
                 {activePhoto && activePlace && (
-                    <div css={infoCard} key={`${activePhoto.mediaFileId}-${activeIndex}`}>
-                        <div css={infoCardInner}>
-                            <span css={infoCardDot} />
-                            <span css={infoCardPlace}>{activePlace}</span>
-                        </div>
-                    </div>
+                    <Glass css={placeCapsule} key={`${activePhoto.mediaFileId}-${activeIndex}`}>
+                        <span css={placeDot} aria-hidden />
+                        <span css={placeText}>{activePlace}</span>
+                    </Glass>
                 )}
             </div>
 
@@ -248,34 +242,6 @@ const container = css`
     overflow: hidden;
 `;
 
-const backButtonStyle = css`
-    position: absolute;
-    top: calc(16px + var(--app-safe-top));
-    left: 16px;
-    z-index: 30;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(10, 10, 12, 0.55);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.18) inset,
-        0 10px 24px -12px rgba(0, 0, 0, 0.55);
-    transition:
-        transform 360ms cubic-bezier(0.32, 0.72, 0, 1),
-        background 240ms ease;
-
-    &:active {
-        transform: scale(0.94);
-        background: rgba(10, 10, 12, 0.7);
-    }
-`;
-
 const mapWrap = css`
     position: relative;
     height: 200px;
@@ -291,63 +257,54 @@ const mapLoader = css`
     align-items: center;
 `;
 
-const infoCard = css`
+// 지도가 비치도록 옅은 막, 글자는 블러로 읽히게 한다
+const placeCapsule = css`
+    --lg-glass: rgb(255 255 255 / 0.16);
+    --lg-blur: 3px;
+    --lg-rim-shine: 0.7;
     position: absolute;
     left: 14px;
     bottom: 14px;
-    padding: 3px;
-    border-radius: 18px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.45) 100%);
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.6) inset,
-        0 14px 36px -16px rgba(15, 23, 42, 0.45),
-        0 4px 12px -4px rgba(15, 23, 42, 0.18);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
     z-index: 10;
-    max-width: 260px;
-    animation: infoCardEnter 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    max-width: calc(100% - 28px);
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #0f172a;
+    animation: placeEnter 240ms ease both;
 
-    @keyframes infoCardEnter {
+    @keyframes placeEnter {
         from {
             opacity: 0;
-            transform: translateY(6px) scale(0.96);
+            transform: translateY(6px);
         }
         to {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
         }
     }
 `;
 
-const infoCardInner = css`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 14px;
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.78);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset;
-`;
-
-const infoCardDot = css`
+const placeDot = css`
+    flex: none;
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: ${COLORS.ACCENT};
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
-    flex-shrink: 0;
 `;
 
-const infoCardPlace = css`
+const placeText = css`
+    min-width: 0;
+    white-space: nowrap;
     font-size: 13px;
     font-weight: 700;
-    color: #111;
     letter-spacing: -0.25px;
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 180px;
 `;
 
 const photoCarousel = css`

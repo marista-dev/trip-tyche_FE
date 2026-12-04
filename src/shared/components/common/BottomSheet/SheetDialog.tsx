@@ -1,9 +1,11 @@
-import { ReactNode, useId } from 'react';
+import { ReactNode } from 'react';
 
 import { css } from '@emotion/react';
+import { Button } from 'glisse';
 
 import BottomSheet from '@/shared/components/common/BottomSheet/BottomSheet';
 import { COLORS } from '@/shared/constants/style';
+import { GLASS_FILL } from '@/shared/styles/glassControls';
 
 interface SheetAction {
     label: string;
@@ -13,53 +15,46 @@ interface SheetAction {
 interface SheetDialogProps {
     isOpen: boolean;
     onClose: () => void;
-    /** 제목 위 머리말(예: GUEST PASS) */
+    /** 머리 바 제목(짧게: 로그인, 날짜 확인) */
+    label: string;
+    /** 큰 제목 위 머리말(예: GUEST PASS) */
     eyebrow?: ReactNode;
+    /** 내용 맨 위 큰 제목(질문·안내 한 문장) */
     title: string;
     description?: ReactNode;
     /** 설명과 버튼 사이에 들어갈 내용(혜택 목록, 기간 비교 등) */
     children?: ReactNode;
     primary: SheetAction;
     secondary?: SheetAction;
-    /** 맨 아래 글자 버튼(취소·계속 둘러보기 등) */
-    tertiary?: SheetAction;
 }
 
-/** 선택을 받는 시트(로그인 유도·날짜 확인)의 공통 틀 */
+/** 선택을 받는 시트(로그인 유도·날짜 확인). 그만두기는 머리 바 ✕. */
 const SheetDialog = ({
     isOpen,
     onClose,
+    label,
     eyebrow,
     title,
     description,
     children,
     primary,
     secondary,
-    tertiary,
 }: SheetDialogProps) => {
-    const titleId = useId();
     return (
-        <BottomSheet isOpen={isOpen} onClose={onClose} labelledBy={titleId}>
+        <BottomSheet isOpen={isOpen} onClose={onClose} title={label}>
             <div css={body}>
                 {eyebrow && <p css={eyebrowStyle}>{eyebrow}</p>}
-                <h2 id={titleId} css={titleStyle}>
-                    {title}
-                </h2>
+                <h3 css={titleStyle}>{title}</h3>
                 {description && <p css={descriptionStyle}>{description}</p>}
                 {children && <div css={content}>{children}</div>}
                 <div css={actions}>
-                    <button type='button' css={primaryButton} onClick={() => primary.onClick()}>
+                    <Button variant='filled' css={primaryButton} onClick={() => primary.onClick()}>
                         {primary.label}
-                    </button>
+                    </Button>
                     {secondary && (
-                        <button type='button' css={secondaryButton} onClick={() => secondary.onClick()}>
+                        <Button css={secondaryButton} onClick={() => secondary.onClick()}>
                             {secondary.label}
-                        </button>
-                    )}
-                    {tertiary && (
-                        <button type='button' css={textButton} onClick={() => tertiary.onClick()}>
-                            {tertiary.label}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
@@ -71,7 +66,7 @@ const body = css`
     display: flex;
     flex-direction: column;
     text-align: left;
-    padding: 6px 4px 0;
+    padding: 0 4px;
 `;
 
 const eyebrowStyle = css`
@@ -122,48 +117,22 @@ const actions = css`
 
 const buttonBase = css`
     width: 100%;
-    border: none;
-    border-radius: 14px;
-    font-family: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-
-    &:active {
-        transform: scale(0.99);
-    }
+    font-weight: 600;
 `;
 
 const primaryButton = css`
     ${buttonBase};
-    height: 52px;
-    background: ${COLORS.PRIMARY};
-    color: ${COLORS.TEXT.WHITE};
-    font-size: 15px;
+    --lg-control-size: 52px;
+    --lg-control-font: 15px;
     font-weight: 700;
-
-    @media (hover: hover) {
-        &:hover {
-            background: ${COLORS.PRIMARY_HOVER};
-        }
-    }
 `;
 
 const secondaryButton = css`
     ${buttonBase};
-    height: 48px;
-    background: ${COLORS.SURFACE_SOFT};
-    color: ${COLORS.TEXT.BLACK};
-    font-size: 14px;
-    font-weight: 600;
-`;
-
-const textButton = css`
-    ${buttonBase};
-    height: 40px;
-    background: none;
-    color: ${COLORS.TEXT.SECONDARY};
-    font-size: 14px;
-    font-weight: 600;
+    --lg-field-glass: ${GLASS_FILL.control};
+    --lg-field-glass-active: ${GLASS_FILL.controlActive};
+    --lg-control-size: 48px;
+    --lg-control-font: 14px;
 `;
 
 export default SheetDialog;

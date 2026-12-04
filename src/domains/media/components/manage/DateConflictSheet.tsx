@@ -28,6 +28,7 @@ const DateConflictSheet = ({ conflict, onResolve }: DateConflictSheetProps) => {
         <SheetDialog
             isOpen={Boolean(conflict)}
             onClose={() => onResolve('cancel')}
+            label='날짜 확인'
             title='여행 기간과 날짜가 달라요'
             description={
                 <>
@@ -36,7 +37,6 @@ const DateConflictSheet = ({ conflict, onResolve }: DateConflictSheetProps) => {
             }
             primary={{ label: '기간을 늘리고 추가하기', onClick: () => onResolve('extend') }}
             secondary={{ label: '기간은 그대로 두고 추가하기', onClick: () => onResolve('keep') }}
-            tertiary={{ label: '취소', onClick: () => onResolve('cancel') }}
         >
             <dl css={periodCompare}>
                 <div css={periodRow}>

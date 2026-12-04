@@ -8,6 +8,7 @@ import { NICKNAME_FORM } from '@/domains/user/constants';
 import { useNickname } from '@/domains/user/hooks/useNickname';
 import { SUMMARY_QUERY_KEY } from '@/domains/user/queryKeys';
 import { validateUserNickName } from '@/libs/utils/validate';
+import Input from '@/shared/components/common/Input';
 import { COLORS } from '@/shared/constants/style';
 
 const { ACCENT } = COLORS;
@@ -30,17 +31,17 @@ const NicknameSetupOverlay = () => {
                 <h2 css={nicknameCardTitle}>트립티케에 오신 걸 환영해요!</h2>
                 <p css={nicknameCardSub}>여행 티켓에 표시될 닉네임을 정해주세요</p>
 
-                <div css={nicknameInputWrap(nicknameValidation.valid || !nicknameInput)}>
-                    <input
-                        css={nicknameInputField}
-                        type='text'
-                        placeholder='닉네임 입력'
-                        value={nicknameInput}
-                        onChange={(e) => setNicknameInput(e.target.value)}
-                        maxLength={NICKNAME_FORM.MAX_LENGTH + 1}
-                        autoFocus
-                    />
-                </div>
+                <Input
+                    css={nicknameInputStyle}
+                    placeholder='닉네임 입력'
+                    aria-label='닉네임'
+                    value={nicknameInput}
+                    onChange={setNicknameInput}
+                    maxLength={NICKNAME_FORM.MAX_LENGTH + 1}
+                    invalid={Boolean(nicknameInput) && !nicknameValidation.valid}
+                    clearable
+                    autoFocus
+                />
 
                 {nicknameInput && !nicknameValidation.valid && (
                     <p css={nicknameErrorMsg}>{nicknameValidation.message}</p>
@@ -129,30 +130,10 @@ const nicknameCardSub = css`
     line-height: 1.5;
 `;
 
-const nicknameInputWrap = (valid: boolean) => css`
+const nicknameInputStyle = css`
+    --lg-control-size: 48px;
     width: 100%;
-    border: 1.5px solid ${valid ? '#e2e8f0' : COLORS.TEXT.ERROR};
-    border-radius: 12px;
-    overflow: hidden;
     margin-bottom: 8px;
-    transition: border-color 0.2s;
-    &:focus-within {
-        border-color: ${valid ? ACCENT : COLORS.TEXT.ERROR};
-    }
-`;
-
-const nicknameInputField = css`
-    width: 100%;
-    padding: 12px 14px;
-    font-size: 15px;
-    font-weight: 500;
-    border: none;
-    outline: none;
-    font-family: inherit;
-    color: #0f172a;
-    &::placeholder {
-        color: #94a3b8;
-    }
 `;
 
 const nicknameErrorMsg = css`

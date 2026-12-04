@@ -1,8 +1,8 @@
 import { Dispatch, SetStateAction, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
-import { Switch } from '@mantine/core';
 import { DatePickerInput, DatesRangeValue, DateValue } from '@mantine/dates';
+import { Switch } from 'glisse';
 import 'dayjs/locale/ko';
 import { Plane, Calendar, X } from 'lucide-react';
 
@@ -206,15 +206,10 @@ const TripInfoForm = ({
                     <h2 id={ids.date} css={fieldLabel}>
                         {FORM.TITLE.DATE}
                     </h2>
-                    <Switch
-                        css={dayTripSwitch}
-                        checked={isDayTrip}
-                        onChange={toggleDayTrip}
-                        label='당일여행'
-                        labelPosition='left'
-                        size='sm'
-                        color={PRIMARY}
-                    />
+                    <label css={dayTripSwitch}>
+                        당일여행
+                        <Switch checked={isDayTrip} onCheckedChange={toggleDayTrip} />
+                    </label>
                 </div>
                 {isDayTrip ? (
                     <DatePickerInput
@@ -287,7 +282,7 @@ const TripInfoForm = ({
                     onChange={(value) => onChangeTripInfo((prev: Trip) => ({ ...prev, tripTitle: value }))}
                     placeholder='최대 12자까지 입력할 수 있습니다'
                     maxLength={12}
-                    leftSection={<Plane size={16} />}
+                    icon={<Plane />}
                 />
             </section>
 
@@ -377,25 +372,18 @@ const titleRow = css`
     }
 `;
 
-// 줄 높이는 그대로 두고 터치 영역만 44px로 넓힌다
+// 줄 높이는 그대로 두고 터치 영역만 44px로 넓힌다. 라벨 전체가 눌린다.
 const dayTripSwitch = css`
-    .mantine-Switch-body {
-        align-items: center;
-        min-height: 44px;
-        margin: -12px 0;
-    }
-
-    .mantine-Switch-label {
-        padding-inline-end: 8px;
-        font-size: ${FIELD.HELP_SIZE};
-        font-weight: 600;
-        color: ${theme.COLORS.SLATE[600]};
-        cursor: pointer;
-    }
-
-    .mantine-Switch-track {
-        cursor: pointer;
-    }
+    --lg-on: ${PRIMARY};
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: -12px 0;
+    font-size: ${FIELD.HELP_SIZE};
+    font-weight: 600;
+    color: ${theme.COLORS.SLATE[600]};
+    cursor: pointer;
 `;
 
 const fitButton = css`

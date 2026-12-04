@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
-import { AlertCircle, Loader } from 'lucide-react';
+import { Spinner } from 'glisse';
+import { AlertCircle } from 'lucide-react';
 
 import AlertBox from '@/shared/components/common/AlertBox';
 import Progress from '@/shared/components/common/Progress';
@@ -20,7 +21,7 @@ const ProcessingStep = ({ progress }: ProcessingStepProps) => {
                     theme='primary'
                     title='사진 정보를 읽어오는 중...'
                     description='위치, 날짜 정보를 추출하고 있어요.'
-                    icon={<Loader size={16} color={COLORS.PRIMARY} style={{ animation: 'spin 1s linear infinite' }} />}
+                    icon={<Spinner size='sm' css={inlineSpinner} aria-hidden='true' />}
                 />
             </main>
 
@@ -31,6 +32,10 @@ const ProcessingStep = ({ progress }: ProcessingStepProps) => {
         </div>
     );
 };
+
+const inlineSpinner = css`
+    color: ${COLORS.PRIMARY};
+`;
 
 const container = css`
     flex: 1;

@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 
 import { css } from '@emotion/react';
+import { Button } from 'glisse';
 
 import { COLORS } from '@/shared/constants/style';
+import { GLASS_FILL } from '@/shared/styles/glassControls';
 
 export interface Pill {
     key: string;
@@ -39,20 +41,22 @@ const PillSelector = React.memo(({ pills, activeKey, onSelect, ariaLabel }: Pill
                 {pills.map(({ key, label, caption }) => {
                     const isActive = activeKey === key;
                     return (
-                        <button
+                        <Button
                             key={key}
-                            type='button'
                             ref={(element) => {
                                 if (element) buttonRefs.current.set(key, element);
                                 else buttonRefs.current.delete(key);
                             }}
-                            css={pillStyle(isActive)}
+                            css={pillStyle}
+                            variant={isActive ? 'filled' : 'glass'}
                             aria-pressed={isActive}
                             onClick={() => onSelect(key)}
                         >
-                            <span css={labelText(isActive)}>{label}</span>
-                            <span css={captionText(isActive)}>{caption}</span>
-                        </button>
+                            <span css={pillText}>
+                                <span css={labelText}>{label}</span>
+                                <span css={captionText}>{caption}</span>
+                            </span>
+                        </Button>
                     );
                 })}
             </div>
@@ -68,57 +72,46 @@ const wrapper = css`
 `;
 
 const scrollArea = css`
+    --lg-fill: ${COLORS.PRIMARY};
+    --lg-field-glass: ${GLASS_FILL.control};
+    --lg-field-glass-active: ${GLASS_FILL.controlActive};
     display: flex;
     gap: 8px;
-    padding: 0 16px;
+    padding: 2px 16px;
     overflow-x: auto;
     scrollbar-width: none;
-    -ms-overflow-style: none;
 
     &::-webkit-scrollbar {
         display: none;
     }
 `;
 
-const pillStyle = (isActive: boolean) => css`
+const pillStyle = css`
+    --lg-control-size: 46px;
     flex-shrink: 0;
-    padding: 8px 16px;
-    border-radius: 12px;
-    border: ${isActive ? 'none' : '1px solid rgba(0, 0, 0, 0.08)'};
-    background: ${isActive ? COLORS.PRIMARY : '#fff'};
-    cursor: pointer;
+    min-width: 68px;
+    padding-inline: 16px;
+`;
+
+const pillText = css`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    min-width: 64px;
+    gap: 2px;
     line-height: 1.15;
-    box-shadow: ${isActive
-        ? '0 6px 14px -8px rgba(0, 113, 227, 0.5), 0 1px 0 rgba(255, 255, 255, 0.35) inset'
-        : '0 1px 1px rgba(15, 23, 42, 0.03)'};
-    transition:
-        transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
-        background 180ms ease,
-        color 180ms ease,
-        box-shadow 220ms ease;
-
-    &:active {
-        transform: scale(0.96);
-    }
 `;
 
-const labelText = (isActive: boolean) => css`
+const labelText = css`
     font-size: 13px;
     font-weight: 700;
-    color: ${isActive ? '#fff' : '#1f2937'};
     letter-spacing: -0.1px;
 `;
 
-const captionText = (isActive: boolean) => css`
+const captionText = css`
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.4px;
-    color: ${isActive ? 'rgba(255, 255, 255, 0.72)' : '#94928c'};
+    opacity: 0.7;
     font-variant-numeric: tabular-nums;
 `;
 

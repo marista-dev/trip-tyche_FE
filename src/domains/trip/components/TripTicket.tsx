@@ -154,6 +154,7 @@ const TripTicket = ({ tripInfo }: { tripInfo: Trip }) => {
                     cancelText='취소'
                     confirmModal={isOwner ? deleteTrip : () => unlinkShared(shareId!)}
                     closeModal={closeModal}
+                    destructive
                 />
             )}
 

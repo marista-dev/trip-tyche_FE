@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { Progress as GlassProgress } from 'glisse';
 
 import { COLORS } from '@/shared/constants/style';
 
@@ -18,16 +19,7 @@ const Progress = ({ title, count, size = 'sm' }: ProgressProps) => {
                 <span>{count}%</span>
             </div>
 
-            <div
-                css={bar}
-                role='progressbar'
-                aria-label={title}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(count)}
-            >
-                <div css={getStepProgressFillStyle(count, count === 100, size)} />
-            </div>
+            <GlassProgress css={bar(size === 'sm' && count === 100)} aria-label={title} value={count} max={100} />
         </div>
     );
 };
@@ -45,29 +37,10 @@ const label = (size: SizeType) => css`
     margin-bottom: 6px;
 `;
 
-const bar = css`
-    height: 6px;
-    background-color: ${COLORS.DISABLED};
-    border-radius: 9999px;
-    overflow: hidden;
-    position: relative;
-`;
-
-const getStepProgressFillStyle = (percentage: number, completed: boolean, size: SizeType) => css`
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 9999px;
-    background-color: ${size === 'lg'
-        ? COLORS.PROGRESS.BLUE
-        : completed
-          ? COLORS.PROGRESS.GREEN
-          : COLORS.PROGRESS.BLUE};
-    transform: scaleX(${percentage / 100});
-    transform-origin: left;
-    transition: transform 0.3s ease;
+// glisse 막대는 최대 360px이라 부모 폭을 다 쓰게 푼다. 작은 막대는 다 차면 초록이 된다.
+const bar = (completed: boolean) => css`
+    --lg-fill: ${completed ? COLORS.PROGRESS.GREEN : COLORS.PROGRESS.BLUE};
+    max-width: none;
 `;
 
 export default Progress;
